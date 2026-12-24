@@ -31,7 +31,7 @@ tags:
     description: Операции для датацентровых и ISP прокси
   - name: Residential Proxies
     description: |
-      Методы резидентских прокси. Каждый метод резидентских прокси выбирает ваш заказ по `proxy_type`: `standart`, `premium` или `unlimited`; если активного заказа этого пакета нет, ответ: 400 простым текстом.
+      Для резидентских прокси через API доступны Standard и Premium. В `proxy_type` укажите `standart` или `premium`. Если активного заказа выбранного тарифа нет, API вернёт статус 400 и сообщение об ошибке.
 
       **Обновление заказа.** Новые возможности (профили, ссылки ротации IP, формат строки реселлера, дополнительные параметры строки прокси, описанные ниже, и дополнительные поля, отмеченные в этом справочнике) становятся доступны после обновления пакета вашего заказа. Обновление не ломает существующие интеграции: пути, параметры и поля остаются прежними и сохраняют своё значение; новые поля только добавляются. Сведения о заказе (`GET /user/api/proxies/profile`) показывают, есть ли у заказа уже новые возможности: `plan` появляется после обновления заказа, а `features_new` показывает, включены ли для него профили и формат строки реселлера.
 
@@ -86,13 +86,12 @@ components:
       in: query
       name: proxy_type
       required: true
-      description: 'Резидентский пакет вашего активного заказа: `standart`, `premium` или `unlimited`'
+      description: 'Резидентский пакет вашего активного заказа: `standart` или `premium`'
       schema:
         type: string
         enum:
           - standart
           - premium
-          - unlimited
     IdempotencyKey:
       in: header
       name: Idempotency-Key
@@ -2126,14 +2125,9 @@ paths:
         - Residential Proxies
       summary: 'Сведения о заказе: трафик, данные доступа и параметры пакета'
       description: |
-        Сведения о заказе пакета `proxy_type`: собственный общий и оставшийся объём трафика владельца аккаунта (не саб-пользователя), данные доступа для строки прокси и, после обновления заказа, параметры его пакета. Это не профиль: сохранённые профили возвращает `GET /user/api/proxies/profiles`. `features_new` показывает, есть ли у заказа уже профили и формат строки реселлера. `plan`, `status`, `expires` и `features` добавляются после обновления заказа. У `unlimited` нет лимита трафика; его показатели трафика могут быть нулевыми.
+        Сведения о заказе пакета `proxy_type`: собственный общий и оставшийся объём трафика владельца аккаунта (не саб-пользователя), данные доступа для строки прокси и, после обновления заказа, параметры его пакета. Это не профиль: сохранённые профили возвращает `GET /user/api/proxies/profiles`. `features_new` показывает, есть ли у заказа уже профили и формат строки реселлера. `plan`, `status`, `expires` и `features` добавляются после обновления заказа.
       parameters:
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       responses:
         '200':
           description: "Успех"
@@ -2168,7 +2162,6 @@ paths:
                     enum:
                       - standart
                       - premium
-                      - unlimited
                     description: Пакет заказа; есть после обновления заказа
                   status:
                     type: string
@@ -2225,12 +2218,7 @@ paths:
               - overall
               - domains
               - connections
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
         - in: query
           name: start
           required: false
@@ -2306,12 +2294,7 @@ paths:
               - overall
               - domains
               - connections
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
         - in: query
           name: start
           required: false
@@ -2363,12 +2346,7 @@ paths:
         - Residential Proxies
       summary: Список саб-пользователей
       parameters:
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
         - in: query
           name: offset
           required: false
@@ -2447,12 +2425,7 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       responses:
         '200':
           description: Успешно
@@ -2556,12 +2529,7 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       requestBody:
         required: true
         content:
@@ -2601,12 +2569,7 @@ paths:
         Квота задаёт виртуальный лимит поверх общего пула трафика аккаунта: её назначение не списывает трафик из пула, трафик расходуется только когда саб-пользователь реально пользуется прокси.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       requestBody:
         required: true
         content:
@@ -2704,12 +2667,7 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       requestBody:
         required: true
         content:
@@ -2782,12 +2740,7 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       requestBody:
         required: true
         content:
@@ -2859,12 +2812,7 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
       responses:
         '200':
           description: Успешно
@@ -2909,12 +2857,7 @@ paths:
         Аккаунты реселлеров получают число устройств по каждой записи (`devices`, см. `PlaceDevices`) и могут фильтровать по нему через `min_count` / `max_count`. После обновления заказа записи могут содержать больше полей, а `type` сужает список до мобильных или резидентских ISP.
         После обновления заказа локации, где сейчас нет доступных устройств, в списки не попадают; реселлеры могут передать `min_count=0`, чтобы получить все локации.
       parameters:
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
         - in: query
           name: min_count
           required: false
@@ -2973,12 +2916,7 @@ paths:
         Аккаунты реселлеров получают число устройств по каждой записи (`devices`, см. `PlaceDevices`) и могут фильтровать по нему через `min_count` / `max_count`. После обновления заказа записи могут содержать больше полей, а `type` сужает список до мобильных или резидентских ISP.
         После обновления заказа локации, где сейчас нет доступных устройств, в списки не попадают; реселлеры могут передать `min_count=0`, чтобы получить все локации.
       parameters:
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
         - in: query
           name: country_code
           required: true
@@ -3043,12 +2981,7 @@ paths:
         Аккаунты реселлеров получают число устройств по каждой записи (`devices`, см. `PlaceDevices`) и могут фильтровать по нему через `min_count` / `max_count`. После обновления заказа записи могут содержать больше полей, а `type` сужает список до мобильных или резидентских ISP.
         После обновления заказа локации, где сейчас нет доступных устройств, в списки не попадают; реселлеры могут передать `min_count=0`, чтобы получить все локации.
       parameters:
-        - in: query
-          name: proxy_type
-          required: true
-          description: 'Тип прокси: `standart`, `premium` или `unlimited`'
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ProxyType'
         - in: query
           name: country_code
           required: true
@@ -3128,13 +3061,12 @@ paths:
         - in: query
           name: proxy_type
           required: true
-          description: Пакет вашего заказа (`standart`, `premium`, `unlimited`); до обновления заказа только `premium`
+          description: Пакет вашего заказа (`standart` или `premium`); до обновления заказа только `premium`
           schema:
             type: string
             enum:
               - standart
               - premium
-              - unlimited
         - in: query
           name: country_code
           required: true
@@ -3365,7 +3297,7 @@ paths:
                   - count
                   - profiles
         '400':
-          description: '`Profiles exist only for traffic packages` (`unlimited`), или 400 простым текстом: нет активного заказа `proxy_type`'
+          description: '`Profiles exist only for traffic packages` или сообщение об отсутствии активного заказа выбранного тарифа'
           content:
             application/json:
               schema:
@@ -3432,6 +3364,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotUpdated'
+        '409':
+          description: |
+            Если в ответе есть `idempotency_state`, проверьте состояние операции с тем же `Idempotency-Key`. При пересечении `allowed_ips` со списком другого профиля на том же порту уберите конфликтующий адрес или подсеть либо создайте новый профиль.
         '500':
           $ref: '#/components/responses/ServerError'
         '502':
