@@ -22,7 +22,7 @@ icon: crown
 | Тарификация                 | За гигабайты (система Pay as you go) |
 | Таргетинг                   | Страна, регион, город, оператор и тип сети (`ISP type`). Оператора и тип сети можно выбрать без региона и города. |
 | [Режимы сессии](how-to-use-residential-proxies.md) | Sticky, Rotating и Static IP |
-| [Подбор по скорости](how-to-use-residential-proxies.md) | Medium от 10 Мбит/с, High от 20 Мбит/с. При `Fallback → Best` допускается меньшая скорость. |
+| [Подбор по скорости](how-to-use-residential-proxies.md) | Medium от 10 Мбит/с, High от 25 Мбит/с. При `Fallback → Best` допускается меньшая скорость. |
 | Стоимость                   | **$3 / ГБ**                          |
 
 {% hint style="warning" %}

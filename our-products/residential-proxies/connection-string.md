@@ -8,10 +8,10 @@ icon: code
 Если вы уже настроили прокси в кабинете, нажмите `Generate proxy` и скопируйте готовую строку из `Proxy List`. Чтобы собирать строки в своём приложении или менять отдельные параметры вручную, разберём пример для обновлённого заказа.
 
 ```text
-relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-ttl-30m:<PASSWORD>
+relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-ttl-30m:aaaBBBccc123
 ```
 
-В примере выбран Даллас, а для сессии `shop01` задано время 30 минут. Здесь `mylogin` и `<PASSWORD>` обозначают ваш логин и пароль прокси.
+В этой строке выбран Даллас, а для сессии `shop01` задано время 30 минут. Логин `mylogin` и пароль `aaaBBBccc123` вымышлены. Замените их данными своего заказа.
 
 ## Что указывать в приложении
 
@@ -22,11 +22,11 @@ relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-
 | Сервер | `relay-eu.shardx.com` |
 | Порт | `8080` для HTTP. Для SOCKS5 используйте `1080`. |
 | Имя пользователя | `mylogin-country-us-region-texas-city-dallas-sid-shop01-ttl-30m` |
-| Пароль | Пароль прокси из заказа |
+| Пароль | `aaaBBBccc123` |
 
 Адрес сервера зависит от выбранного `Relay`. В примере подключение идёт через европейский сервер, а сайт видит выходной IP из выбранной локации в США.
 
-Логин и пароль есть в строке из кабинета. Через API их можно получить в [сведениях о заказе](../../proxyshard-api/residential/README.md) в полях `proxy_username` и `proxy_password`. Если доступ выдали отдельному пользователю, используйте его `username` и `proxy_password`. API-ключ в строку подключения не входит.
+Логин и пароль есть в строке из кабинета. Через API их можно получить в [сведениях о заказе](../../proxyshard-api/residential/README.md) в полях `proxy_username` и `proxy_password`. Если доступ выдали [отдельному пользователю](users.md), используйте его `username` и `proxy_password`. API-ключ в строку подключения не входит.
 
 ## Как изменить локацию и сессию
 
@@ -58,14 +58,14 @@ relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-
 
 ## Как задать скорость
 
-На Standard, Unlimited и Premium параметр `speed` задаёт желаемую скорость. Параметр `fallback` определяет, что делать, если доступные устройства медленнее. В таблице показаны фрагменты логина после идентификатора сессии.
+На Standard и Premium параметр `speed` задаёт желаемую скорость. Параметр `fallback` определяет, что делать, если доступные устройства медленнее. В таблице показаны фрагменты логина после идентификатора сессии.
 
 | Speed | Fallback | Что добавить к логину | Если нужной скорости нет |
 | --- | --- | --- | --- |
 | `Medium` | `Best` | `-speed-medium-fallback-best` | Подберётся ближайшая доступная скорость ниже 10 Мбит/с |
 | `Medium` | `Off` | `-speed-medium` | Подключение не установится, если нет устройства со скоростью от 10 Мбит/с |
-| `High` | `Best` | `-speed-high-fallback-best` | Подберётся ближайшая доступная скорость ниже 20 Мбит/с |
-| `High` | `Off` | `-speed-high` | Подключение не установится, если нет устройства со скоростью от 20 Мбит/с |
+| `High` | `Best` | `-speed-high-fallback-best` | Подберётся ближайшая доступная скорость ниже 25 Мбит/с |
+| `High` | `Off` | `-speed-high` | Подключение не установится, если нет устройства со скоростью от 25 Мбит/с |
 
 Например, в кабинете при `Speed → High` и `Fallback → Best` получится такой логин.
 
@@ -73,7 +73,7 @@ relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-
 plan-premium-country-any-sid-demo06-speed-high-fallback-best
 ```
 
-Чтобы оставить только устройства со скоростью от 20 Мбит/с, уберите `-fallback-best`. Дописывать `-fallback-off` не нужно.
+Чтобы оставить только устройства со скоростью от 25 Мбит/с, уберите `-fallback-best`. Дописывать `-fallback-off` не нужно.
 
 ```text
 plan-premium-country-any-sid-demo06-speed-high
@@ -88,10 +88,10 @@ plan-premium-country-any-sid-demo06-speed-high
 Если логин из кабинета начинается с `plan-premium`, сохраните это начало строки. В примере для `Static IP` страна выбирается автоматически.
 
 ```text
-relay-eu.shardx.com:8080:plan-premium-country-any-sid-demo07-session_mode-2:<PASSWORD>
+relay-eu.shardx.com:8080:plan-premium-country-any-sid-demo07-session_mode-2:aaaBBBccc123
 ```
 
-Если вы подключаетесь по логину [профиля](../../proxyshard-api/residential/profiles.md) вида `rp_…`, меняйте настройки в самом профиле.
+Если вы подключаетесь по логину [профиля](profiles.md) вида `rp_…`, меняйте настройки в самом профиле.
 
 ## Как запросить UDP
 
@@ -100,7 +100,7 @@ relay-eu.shardx.com:8080:plan-premium-country-any-sid-demo07-session_mode-2:<PAS
 Например, для `Static IP` в США можно указать провайдера, ОС и поддержку UDP без выбора региона и города.
 
 ```text
-relay-eu.shardx.com:1080:plan-premium-country-us-isp-comcast_cable-sid-demo08-os-windows-session_mode-2-udp:<PASSWORD>
+relay-eu.shardx.com:1080:plan-premium-country-us-isp-comcast_cable-sid-demo08-os-windows-session_mode-2-udp:aaaBBBccc123
 ```
 
 Флаг `-udp` отвечает за выбор устройства. Для передачи UDP используйте SOCKS5 и приложение с поддержкой `UDP ASSOCIATE`. Если устройство сессии не поддерживает UDP, прокси вернёт код `4004`. Проверьте [ограничения тарифа и локации](../restrictions.md) и попробуйте подключиться с новым `sid`.

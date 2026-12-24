@@ -12,6 +12,8 @@
   * [Premium Residential](our-products/residential-proxies/premium-residential.md)
   * [Сессии и фильтры](our-products/residential-proxies/how-to-use-residential-proxies.md)
   * [Строка подключения](our-products/residential-proxies/connection-string.md)
+  * [Профили (Profiles)](our-products/residential-proxies/profiles.md)
+  * [Пользователи (Users)](our-products/residential-proxies/users.md)
   * [Страны Standard и Unlimited](our-products/residential-proxies/available-countries.md)
   * [Страны Premium](our-products/residential-proxies/premium-available-countries.md)
 * [Датацентр прокси](our-products/datacenter-proxies.md)
