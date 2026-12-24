@@ -10,6 +10,8 @@
   * [Standard Residential](our-products/residential-proxies/standard-residential.md)
   * [Unlimited Residential](our-products/residential-proxies/unlimited-residential-proxy.md)
   * [Premium Residential](our-products/residential-proxies/premium-residential.md)
+  * [Сессии и фильтры](our-products/residential-proxies/how-to-use-residential-proxies.md)
+  * [Строка подключения](our-products/residential-proxies/connection-string.md)
   * [Страны Standard и Unlimited](our-products/residential-proxies/available-countries.md)
   * [Страны Premium](our-products/residential-proxies/premium-available-countries.md)
 * [Датацентр прокси](our-products/datacenter-proxies.md)
@@ -132,6 +134,12 @@
 ## API и интеграции <a href="#api-and-integrations" id="api-and-integrations"></a>
 
 * [Начало работы](proxyshard-api/getting-started.md)
+* [Резидентские прокси через API](proxyshard-api/residential/README.md)
+  * [Профили и ротация IP](proxyshard-api/residential/profiles.md)
+  * [Пользователи и доступ](proxyshard-api/residential/users.md)
+  * [Статистика](proxyshard-api/residential/statistics.md)
+  * [Настройки для реселлеров](proxyshard-api/residential/resellers.md)
+  * [Ошибки и повторные запросы](proxyshard-api/residential/errors.md)
 
 ## API ShardX <a href="#shardx-api" id="shardx-api"></a>
 

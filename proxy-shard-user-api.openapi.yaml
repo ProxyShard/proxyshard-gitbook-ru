@@ -39,13 +39,15 @@ tags:
 
       **Строка прокси (после обновления).** Хост и порты те же, что у вашего заказа (HTTP `8080`, SOCKS5 `1080`). Пароль: `proxy_password` из сведений о заказе (`GET /user/api/proxies/profile`) или пароль саб-пользователя. Имя пользователя: ваш логин (`proxy_username` или `username` саб-пользователя), после которого при необходимости идут пары `-key-value`, например `mylogin-country-us-region-texas-city-dallas-sid-ab12cd34-ttl-1800`:
       * `country` (ISO-код или `any`), `region`, `city`, `isp`, `asn`: коды из методов локаций (`/user/api/proxies/countries`, `regions`, `cities`, `isps`); дефис внутри значения невозможен;
-      * `sid`: идентификатор sticky-сессии `[A-Za-z0-9_]{1,64}` (с учётом регистра); без него каждое соединение может получить новый IP; `ttl`: сколько держится sticky-IP, в секундах (`ttl-1800`) или в виде `XhYmZs` (`ttl-30m`);
-      * только `premium`: `session_mode-1` (переход на другой IP, когда устройство пропадает; режим по умолчанию) или `session_mode-2` (строгий режим: IP сохраняется), а также `os` (`windows`, `macos`, `linux`, `android`, `ios`);
-      * `speed` (`medium`, `high`; только для sticky), `speedmode` (`first`, `window`, `all`), `fallback` (`best`);
-      * `type-mobile`: мобильный ISP указанной локации (`premium`, страна обязательна);
-      * `udp`: флаг без значения; sticky-сессия получает IP с поддержкой UDP, поэтому TCP и UDP этой сессии выходят через один IP; если такого IP нет, запрос отклоняется с кодом `4004`.
+      * `sid` задаёт идентификатор Sticky-сессии. Допустимы `[A-Za-z0-9_]{1,64}` с учётом регистра. Без `sid` каждое новое соединение может получить другой IP.
+      * `ttl` задаёт длительность сессии от 60 до 86 400 секунд. Допустимы секунды (`-ttl-1800`) или длительность в формате `XhYmZs` (`-ttl-30m`). В кабинете значение `TTL = 0` соответствует 24 часам.
+      * На Premium `-session_mode-1` по умолчанию разрешает смену IP при потере устройства. В режиме `Static IP` (`-session_mode-2`) сессия сохраняет привязку к прежнему IP. При отключении устройства подключение может быть недоступно до его возвращения или окончания сессии.
+      * На Premium `os` выбирает ОС устройства (`windows`, `macos`, `linux`, `android`, `ios`). Для выбора мобильного провайдера укажите страну и `-type-mobile`. Регион и город для выбора провайдера или типа сети не обязательны.
+      * `-speed-medium` задаёт порог 10 Мбит/с, `-speed-high` — 20 Мбит/с. Фильтр скорости доступен для Sticky на Standard, Unlimited и Premium. Без `speed` скорость при выборе устройства не учитывается.
+      * `-fallback-best` разрешает выбрать ближайшую доступную скорость, если ни одно подходящее устройство не достигает порога. В кабинете `Best` выбран по умолчанию. Для строгого отбора по скорости (`Fallback → Off`) укажите `-speed-medium` или `-speed-high` без `-fallback-best`. Если устройство с нужной скоростью не найдено, соединение не установится. Без `speed` параметр `fallback` не действует.
+      * `-udp` — флаг без значения. В режимах `Sticky`, `Rotating` и `Static IP` он ограничивает выбор устройствами с поддержкой UDP. Без флага устройство может поддерживать UDP или работать без него. В Sticky-сессии с `-udp` TCP и UDP выходят через один IP. Если устройство сессии не поддерживает UDP, прокси возвращает код `4004`.
 
-      Какие из `speed`/`type`/`os`/`isp` обслуживает пакет, указано в `features` сведений о заказе (`GET /user/api/proxies/profile`); выключенный параметр игнорируется. Неизвестные ключи со значением игнорируются. Логин профиля (`rp_…`) или его IP-порт заменяет параметры (см. методы профилей). Реселлеры могут переименовать ключи и разделители (`/user/api/proxies/login-format`).
+      Параметры пакета возвращаются в `features` при вызове `GET /user/api/proxies/profile`. Для конкретного подключения скорость задаётся в логине, для сохранённого профиля — в поле `speed` самого профиля. Неизвестные ключи со значением игнорируются. При подключении по логину профиля (`rp_…`) или его IP-порту применяются настройки профиля. Реселлеры могут переименовать ключи и разделители (`/user/api/proxies/login-format`).
 
       **Коды ошибок прокси.** Когда прокси отклоняет соединение, HTTP-клиент получает статус из таблицы с пустым телом и двумя заголовками: `X-Error-Code` (код) и `X-Error-Message` (его текст); у `407` есть также заголовок `Proxy-Authenticate: Basic realm="proxy"`. SOCKS5-клиент получает ответ из таблицы (в SOCKS5 нет текста: ориентируйтесь на ответ и при необходимости повторите запрос по HTTP, чтобы узнать код). Ответы самого целевого сайта (после `200 Connection Established` или ответа SOCKS5 `00`) передаются как есть.
 
@@ -803,11 +805,11 @@ components:
       type: object
       nullable: true
       description: |
-        Поле `features` сведений о заказе (`GET /user/api/proxies/profile`): какие дополнительные параметры строки прокси обслуживает пакет заказа. Поле появляется после обновления заказа. Выключенный параметр в строке прокси игнорируется (соединение обслуживается без него), а в профиле отклоняется (`<name>_off`). Sticky/ротация, страна, регион, город и флаг `-udp` доступны всегда. `null`: пока неизвестно.
+        Поле `features` появляется в ответе `GET /user/api/proxies/profile` после обновления заказа и описывает возможности пакета. Конкретные настройки подключения задаются в логине или профиле. Если пакет не поддерживает параметр, в логине он игнорируется, а при сохранении профиля API возвращает ошибку `<name>_off`. Sticky, ротация, страна, регион, город и флаг `-udp` доступны всегда. Значение `null` означает, что сведения о пакете пока неизвестны.
       properties:
         speed:
           type: boolean
-          description: speed, speedmode, fallback
+          description: 'Флаг заказа для настроек скорости. Выбранный уровень `medium` или `high` указывается в логине или в поле `speed` профиля.'
         type:
           type: boolean
           description: type-mobile
@@ -854,26 +856,28 @@ components:
         ttl_secs:
           type: integer
           nullable: true
+          description: Время сессии в секундах
         os:
           type: string
           nullable: true
         session_mode:
           type: integer
           nullable: true
+          description: 'На Premium режим `1` допускает смену IP при потере устройства. Режим `2` соответствует `Static IP`.'
           enum:
             - 1
             - 2
         udp:
           type: boolean
+          description: 'При `true` выбираются только устройства с поддержкой UDP. При `false` поддержка UDP не проверяется.'
         speed:
           type: string
           nullable: true
-        speedmode:
-          type: string
-          nullable: true
+          description: 'Уровень скорости для подбора устройства. `medium` соответствует порогу 10 Мбит/с, `high` — 20 Мбит/с.'
         fallback:
           type: string
           nullable: true
+          description: 'Значение `best` разрешает выбрать ближайшую доступную скорость ниже порога. Действует только вместе со `speed`.'
         type:
           type: string
           nullable: true
@@ -957,6 +961,7 @@ components:
           description: Держать один IP (sticky-сессия); по умолчанию false
         ttl_secs:
           type: integer
+          description: Время сессии в секундах. Например, 1800 соответствует 30 минутам.
         os:
           type: string
           enum:
@@ -968,22 +973,19 @@ components:
             - other
         session_mode:
           type: integer
+          description: 'В режиме `1` сессия может перейти на другой IP, если устройство отключится. В режиме `2` (`Static IP`) сессия сохраняет привязку к прежнему IP до окончания TTL.'
           enum:
             - 1
             - 2
         speed:
           type: string
+          description: 'Для подбора устройства со скоростью от 10 Мбит/с передайте `medium`, от 20 Мбит/с — `high`. Если скорость не важна, опустите поле.'
           enum:
             - medium
             - high
-        speedmode:
-          type: string
-          enum:
-            - first
-            - window
-            - all
         fallback:
           type: string
+          description: 'При `best` прокси подберёт ближайшую доступную скорость, если устройств с нужной скоростью нет. Например, при `speed: high` из 12 и 17 Мбит/с будет выбрано 17 Мбит/с. Без `speed` настройка не действует.'
           enum:
             - best
         type:
@@ -994,7 +996,7 @@ components:
           description: '`mobile`: мобильный ISP этой локации (`-type-mobile`); `resi` или поле не задано: любой ISP'
         udp:
           type: boolean
-          description: Флаг `-udp` (sticky-сессия с поддержкой UDP)
+          description: 'При `true` выбирать только устройства с поддержкой UDP. При `false` подойдут устройства как с UDP, так и без него.'
         allowed_ips:
           type: array
           items:
@@ -1031,7 +1033,7 @@ components:
           type: object
           nullable: true
           description: |
-            `null`: стандартная строка. Иначе `between` (разделитель между параметрами) и `equals` (разделитель перед значением), каждый из них один из `- _ . ~ ; , =`, и `names`, ваши названия ключей (`[a-z0-9_]{1,16}`): country, region, city, isp, os, sid, ttl, session_ttl, session_mode, failover_after, rotation, allow_relaxed_geo, speed, speedmode, fallback, type, plan, udp. Пример: `{"between": "_", "equals": "-", "names": {"country": "c", "region": "state"}}` → `shop24_c-us_state-texas`.
+            `null`: стандартная строка. Иначе `between` (разделитель между параметрами) и `equals` (разделитель перед значением), каждый из них один из `- _ . ~ ; , =`, и `names`, ваши названия ключей (`[a-z0-9_]{1,16}`): country, region, city, isp, os, sid, ttl, session_ttl, session_mode, failover_after, rotation, allow_relaxed_geo, speed, fallback, type, plan, udp. Пример: `{"between": "_", "equals": "-", "names": {"country": "c", "region": "state"}}` → `shop24_c-us_state-texas`.
           properties:
             between:
               type: string
