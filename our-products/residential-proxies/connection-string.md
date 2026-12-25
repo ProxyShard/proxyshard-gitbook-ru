@@ -5,7 +5,7 @@ icon: code
 
 # Строка подключения к резидентскому прокси
 
-Если вы уже настроили прокси в кабинете, нажмите `Generate proxy` и скопируйте готовую строку из `Proxy List`. Чтобы собирать строки в своём приложении или менять отдельные параметры вручную, разберём пример для обновлённого заказа.
+В кабинете нажмите `Generate proxy` и скопируйте готовую строку из `Proxy List`. Если вы собираете строку в приложении, используйте формат из примера ниже.
 
 ```text
 relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-ttl-30m:aaaBBBccc123
@@ -26,7 +26,7 @@ relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-
 
 Адрес сервера зависит от выбранного `Relay`. В примере подключение идёт через европейский сервер, а сайт видит выходной IP из выбранной локации в США.
 
-Логин и пароль есть в строке из кабинета. Через API их можно получить в [сведениях о заказе](../../proxyshard-api/residential/README.md) в полях `proxy_username` и `proxy_password`. Если доступ выдали [отдельному пользователю](users.md), используйте его `username` и `proxy_password`. API-ключ в строку подключения не входит.
+Логин и пароль есть в строке из кабинета. Через API их можно получить в [сведениях о заказе](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-profile) в полях `proxy_username` и `proxy_password`. Если доступ выдали [отдельному пользователю](users.md), используйте его `username` и `proxy_password`. API-ключ в строку подключения не входит.
 
 ## Как изменить локацию и сессию
 
@@ -46,7 +46,7 @@ relay-eu.shardx.com:8080:mylogin-country-us-region-texas-city-dallas-sid-shop01-
 
 ## Как выбрать провайдера и ОС на Premium
 
-Коды стран, регионов, городов и провайдеров берите из [справочников API](../../proxyshard-api/residential/README.md). Для города укажите также страну и регион. Оператора и тип сети можно выбрать без привязки к региону или городу.
+В справочнике ShardX API есть коды [стран](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-countries), [регионов](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-regions), [городов](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-cities) и [провайдеров](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-isps). Для города укажите также страну и регион. Оператора и тип сети можно выбрать без привязки к региону или городу.
 
 | Задача | Пример логина |
 | --- | --- |

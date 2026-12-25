@@ -42,10 +42,11 @@
 
 * [Подмена сетевого отпечатка (p0f)](our-products/p0f-spoofing.md)
 * [Маскировка задержки](our-products/latency-masking.md)
+* [Unbound UDP](our-products/unbound-udp.md)
 * [О протоколе UDP](our-products/about-udp/README.md)
   * [Как работает утечка через WebRTC](our-products/about-udp/how-webrtc-leak-works.md)
   * [Через что можно проверить утечку WebRTC](our-products/about-udp/webrtc-leak-check-tools.md)
-  * [Почему блокировка WebRTC не спасает от обнаружения](our-products/about-udp/why-blocking-webrtc-doesnt-help.md)
+  * [Что меняется при блокировке WebRTC](our-products/about-udp/why-blocking-webrtc-doesnt-help.md)
   * [Как установить Tampermonkey и скрипт для отладки WebRTC](our-products/about-udp/tampermonkey-webrtc-debug.md)
   * [Результаты наших полевых тестов](our-products/about-udp/field-test-results.md)
   * [Программные решения для включения WebRTC](our-products/about-udp/webrtc-software-solutions.md)
@@ -74,7 +75,6 @@
   * [Mobile прокси](faq-and-support/faq/mobile-proxies.md)
   * [Как проверить работоспособность прокси](faq-and-support/faq/how-to-check-proxy.md)
   * [Прокси не работают](faq-and-support/faq/proxy-not-working.md)
-  * [Локация прокси неверна!](faq-and-support/faq/wrong-proxy-location.md)
 
 ## Инструкция по использованию <a href="#usage-instructions" id="usage-instructions"></a>
 
@@ -137,12 +137,6 @@
 ## API и интеграции <a href="#api-and-integrations" id="api-and-integrations"></a>
 
 * [Начало работы](proxyshard-api/getting-started.md)
-* [Резидентские прокси через API](proxyshard-api/residential/README.md)
-  * [Профили и ротация IP](proxyshard-api/residential/profiles.md)
-  * [Пользователи и доступ](proxyshard-api/residential/users.md)
-  * [Статистика](proxyshard-api/residential/statistics.md)
-  * [Настройки для реселлеров](proxyshard-api/residential/resellers.md)
-  * [Ошибки и повторные запросы](proxyshard-api/residential/errors.md)
 
 ## API ShardX <a href="#shardx-api" id="shardx-api"></a>
 

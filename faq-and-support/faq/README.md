@@ -24,4 +24,3 @@ icon: comments-question-check
 
 * [Как проверить работоспособность прокси](how-to-check-proxy.md)
 * [Прокси не работают](proxy-not-working.md)
-* [Локация прокси неверна!](wrong-proxy-location.md)

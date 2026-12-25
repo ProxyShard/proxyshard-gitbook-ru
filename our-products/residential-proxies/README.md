@@ -84,7 +84,7 @@ icon: house-signal
 1. `Country` выбирает страну.
 2. `Region` выбирает регион внутри страны.
 3. `City` выбирает город.
-4. В [Premium Residential](premium-residential.md) поле `ISP` позволяет выбрать провайдера, а `ISP type` — тип сети. Для этого можно не указывать регион и город.
+4. На [Premium Residential](premium-residential.md) выберите провайдера в поле `ISP` и тип сети в `ISP type`. Регион и город можно не указывать.
 5. В поле `Session` выберите `Sticky`, чтобы удерживать IP в течение сессии, или `Rotating`, чтобы при новом соединении IP мог меняться. На Premium режим `Static IP` сохраняет привязку к одному адресу, даже если устройство отключится.
 6. `Protocol` выбирает `HTTP` или `SOCKS5`.
 7. `Relay` меняет сервер подключения. Используйте его только при проблемах с соединением.
@@ -148,7 +148,7 @@ host:port:username:password
 2. Выберите период для графика `Traffic Statistics`.
 3. Отдельно выберите период для таблицы `Requests Statistics`.
 
-Данные могут появляться с задержкой 10–20 минут. Статистика хранится один месяц. Расход по доменам, статистику отдельных пользователей и число открытых соединений можно [получить через API](../../proxyshard-api/residential/statistics.md).
+Данные могут появляться с задержкой 10–20 минут. Статистика хранится один месяц. Через API можно проверить [расход по доменам и число открытых соединений](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-analytics-kind) или получить [статистику отдельного пользователя](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-analytics-kind).
 
 ## Для каких задач подходит
 

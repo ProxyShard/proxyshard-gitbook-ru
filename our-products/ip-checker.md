@@ -113,7 +113,7 @@ Reverse DNS запись для вашего IP (PTR-запись). Показы
 
 #### Language
 
-Проверяет `navigator.language` и `navigator.languages` браузера. Если язык браузера (например, `ru-RU`) не совпадает со страной IP, антифрод-системы это заметят.
+Показывает язык интерфейса и список языков браузера (`navigator.language` и `navigator.languages`). Язык может отличаться от основного языка страны, в которой находится IP.
 
 #### Screen Resolution
 
@@ -167,7 +167,7 @@ Reverse DNS запись для вашего IP (PTR-запись). Показы
 
 #### Platform
 
-`navigator.platform` - платформа браузера (`Win32`, `MacIntel`, `Linux x86_64`). Если она не совпадает с User-Agent, это явный признак подмены данных.
+Проверка сравнивает платформу в `navigator.platform` (`Win32`, `MacIntel`, `Linux x86_64`) с данными `User-Agent`. Расхождение может указывать на подмену параметров браузера.
 
 #### Ad Blocker
 

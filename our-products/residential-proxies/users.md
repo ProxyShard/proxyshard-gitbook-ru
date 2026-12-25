@@ -41,11 +41,11 @@ icon: users
 
 ## Как проверить расход и остаток
 
-Нажмите `Back to users`, чтобы вернуться к списку. В столбце `Used(GB)` видно, сколько трафика пользователь уже израсходовал, а в `Allocated` — какой лимит ему назначили.
+Нажмите `Back to users`, чтобы вернуться к списку. В столбце `Used(GB)` указан расход трафика, а в `Allocated` виден лимит пользователя.
 
 Лимит не резервирует трафик. На первом скриншоте у пользователя лимит 23 ГБ, а в заказе осталось 5 ГБ. До пополнения заказа пользователь сможет израсходовать не больше 5 ГБ, даже если на его странице указано `23.00 of 23.00 GB`.
 
-Допустим, прокси использует только этот пользователь. Когда он израсходует 1 ГБ, на его странице останется 22 ГБ, а в заказе — 4 ГБ.
+Если трафик расходует только этот пользователь, после первого гигабайта ему останется 22 ГБ по лимиту. В заказе при этом будет доступно 4 ГБ.
 
 ## Как изменить имя или лимит
 
@@ -53,4 +53,4 @@ icon: users
 
 Если закончился трафик всего заказа, увеличения лимита пользователя недостаточно. Нажмите `Add Traffic` вверху вкладки `Users` и [пополните заказ](../../site-navigation/buying-and-renewing/buying-residential-proxies.md).
 
-Через API можно [управлять пользователями и их лимитами](../../proxyshard-api/residential/users.md) и [посмотреть расход по дням и доменам](../../proxyshard-api/residential/statistics.md).
+Через API можно [создать пользователя](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user), [получить список пользователей](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-users), [увеличить](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-data-add) или [уменьшить](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-data-subtract) лимит трафика и [проверить расход по дням и доменам](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-analytics-kind).

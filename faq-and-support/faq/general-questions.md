@@ -58,15 +58,13 @@ UDP поддерживается на Datacenter, ISP, Mobile, Standard Resident
 
 ***
 
-## 5. Какие продукты являются индивидуальными (один заказ - один пользователь)?
+## 5. Кто ещё может пользоваться моим IP?
 
-Без шеринга, в «одни руки» продаются:
+На тарифах [Datacenter](../../our-products/datacenter-proxies.md) и [ISP](../../our-products/isp-proxies.md) каждый IP закреплён за одним клиентом.
 
-* <mark style="color:purple;">**Datacenter**</mark> прокси - один IP на одного пользователя
-* <mark style="color:purple;">**ISP**</mark> прокси - один IP на одного пользователя
-* <mark style="color:purple;">**Mobile**</mark> прокси - один порт (одна сим-карта) на одного пользователя
+У [мобильных прокси](../../our-products/mobile-proxies.md) вы получаете отдельный порт с одной SIM-картой. Оператор может сменить IP.
 
-Резидентские прокси работают через общий пул адресов и индивидуальными не являются.
+[Резидентские прокси](../../our-products/residential-proxies/README.md) используют общий пул адресов.
 
 ***
 
