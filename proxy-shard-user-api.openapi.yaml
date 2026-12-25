@@ -113,7 +113,7 @@ components:
   responses:
     BadRequest:
       description: |
-        Некорректный запрос; причина в `message`. Большинство проверок отвечает JSON (`ApiError`), некоторые отвечают простым текстом (`Content-Type: text/plain`): `Invalid proxy type`, `User don't have active order with this proxy type`, `Residential access is not set up for this account` (методы резидентских прокси), `Addon not available for this product`, `Invalid addons_json` и проверки количества дополнений (методы дополнений, покупка и расчёт с дополнениями), а также ошибки прокси-сервера в `signature/set` и `del-np/set`.
+        Некорректный запрос; причина в `message`. Большинство проверок отвечает JSON (`ApiError`), некоторые отвечают простым текстом (`Content-Type: text/plain`): `Invalid proxy type`, `User don't have active order with this proxy type`, `Residential access is not set up for this account` (методы резидентских прокси), `Addon not available for this product`, `Invalid addons_json` и проверки количества дополнений (методы дополнений, покупка и расчёт с дополнениями), а также ошибки прокси-сервера в `signature/set`, `del-np/set` и `latency-mask/set`.
       content:
         application/json:
           schema:
@@ -209,6 +209,9 @@ components:
           type: string
           nullable: true
           description: "подпись p0f, назначенная IP-адресу, ноль, если не установлена"
+        latency_mask:
+          type: boolean
+          description: "Включена ли маскировка задержки для IP (см. `latency-mask/set`)"
       required:
         - ip
         - username
@@ -1248,12 +1251,72 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
+  /user/api/orders/{order_id}/latency-mask/set:
+    post:
+      tags:
+        - Datacenter & ISP Proxies
+      summary: "Включить маскировку задержки для IP"
+      description: "Только для прокси центров обработки данных и ISP. Включает (`true`) или выключает (`false`) маскировку задержки для одного или нескольких IP заказа. С маскировкой время приёма-передачи TCP, которое сайт измеряет до прокси, совпадает со временем до конечного клиента, и проверки прокси по задержке не видят разницы.\n\nДля включения нужно дополнение `latency_mask_slots`: один слот на каждую прокси с маскировкой. Если слотов у заказа нет или запрос включает маскировку на большем числе прокси, чем есть слотов, возвращается 400. Выключать можно всегда.\n\nПри покупке слотов (вместе с заказом или позже через ручки дополнений) маскировка включается сама на стольких прокси, сколько слотов. Слоты заказа возвращаются как `latency_mask_slots_*` в GET /user/api/orders/{order_id}. Если при продлении слотов становится меньше, маскировка снимается с прокси сверх их числа (по порядку IP).\n\nИзменение доходит до прокси-серверов за несколько секунд и действует на новые подключения. Текущее значение возвращается как `latency_mask` в GET /user/api/proxies/active. IP, которые не принадлежат заказу, пропускаются и не учитываются в `updated`."
+      parameters:
+        - in: path
+          name: order_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - items
+              properties:
+                items:
+                  type: array
+                  description: "Непустой список, каждый IP не больше одного раза."
+                  items:
+                    type: object
+                    required:
+                      - ip
+                      - value
+                    properties:
+                      ip:
+                        type: string
+                      value:
+                        type: boolean
+                        description: "`true` включает маскировку задержки, `false` выключает."
+      responses:
+        '200':
+          description: "Успешно"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  updated:
+                    type: integer
+                    description: "Количество обновлённых IP"
+        '400':
+          description: "Ошибка валидации (пустой список, повтор IP, недостаточно слотов) или заказ не DC/ISP"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /user/api/orders/{order_id}/addons/calculate:
     get:
       tags:
         - Datacenter & ISP Proxies
       summary: "Рассчитать дополнительную стоимость"
-      description: "Возвращает предварительный просмотр цены на приобретение дополнительных единиц данного дополнения для активного заказа центра обработки данных или интернет-провайдера. В настоящее время поддерживается только дополнительный ключ `p0f_slots`; Слоты для подписи отпечатков пальцев ОС."
+      description: "Возвращает предварительный просмотр цены на приобретение дополнительных единиц данного дополнения для активного заказа центра обработки данных или интернет-провайдера. Ключи дополнений: `p0f_slots` — слоты подписи отпечатка ОС, `latency_mask_slots` — слоты маскировки задержки; каждых не больше, чем прокси в заказе."
       parameters:
         - in: path
           name: order_id
@@ -1312,7 +1375,7 @@ paths:
         - Datacenter & ISP Proxies
       summary: "Купить дополнение"
       description: |
-        Списывает средства с кошелька и добавляет к заказу указанное количество единиц дополнения. Заказ должен иметь статус **active**. Сейчас доступен только ключ `p0f_slots`.
+        Списывает средства с кошелька и добавляет к заказу указанное количество единиц дополнения. Заказ должен иметь статус **active**. Доступные ключи: `p0f_slots` и `latency_mask_slots`. Купленные `latency_mask_slots` сами включают маскировку на стольких прокси, сколько слотов.
         Отправляйте заголовок `Idempotency-Key`, чтобы повтор был безопасен (списываются деньги).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -1935,6 +1998,15 @@ paths:
                       p0f_slots_next:
                         type: integer
                         description: Слоты, которые будут активны после следующего продления (не больше renewal_quantity)
+                      latency_mask_slots_available:
+                        type: integer
+                        description: "Активные слоты маскировки задержки (дополнение `latency_mask_slots`)"
+                      latency_mask_slots_used:
+                        type: integer
+                        description: "Слоты, занятые прокси с включённой маскировкой задержки"
+                      latency_mask_slots_next:
+                        type: integer
+                        description: "Слоты маскировки задержки после следующего продления (не больше renewal_quantity)"
                       renewal_quantity:
                         type: integer
                         description: Прокси в следующем периоде (меньше quantity, если часть отмечена del-np)
