@@ -30,10 +30,10 @@ icon: circle-question
 
 ## 2. На каких продуктах работает UDP?
 
-UDP поддерживается на Datacenter, ISP, Mobile, Standard Residential, Unlimited Residential и Premium Residential с учётом следующих ограничений:
+UDP работает на Datacenter, ISP, Mobile и всех трёх тарифах резидентских прокси.
 
-* На **Standard Residential** и **Unlimited Residential** UDP полностью недоступен в локации <mark style="color:purple;">**США**</mark> :flag\_us:. В остальных локациях временно разрешены только целевые порты `8443`, `8080`, `3478` и `19302`.
-* На **Premium Residential** UDP доступен, кроме отдельных городов и некоторых устройств macOS/iOS. Ограничение по портам Standard и Unlimited на Premium не распространяется.
+* На **Standard Residential** и **Unlimited Residential** UDP работает во всех локациях. Пока доступны только целевые порты `8443`, `8080`, `3478` и `19302`.
+* На **Premium Residential** этого ограничения по портам нет. UDP недоступен в отдельных городах. На macOS и iOS UDP работает, но пока мы обновляем устройства, в некоторых сессиях он может быть недоступен.
 
 Актуальные исключения приведены на страницах [О протоколе UDP](../../our-products/about-udp/) и [Ограничения](../../our-products/restrictions.md).
 

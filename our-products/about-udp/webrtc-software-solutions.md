@@ -1,5 +1,5 @@
 ---
-description: "Программные решения для безопасной работы WebRTC через прокси: ShardBrowser, Vision и другие варианты."
+description: "Приложения для работы с WebRTC через SOCKS5-прокси с поддержкой UDP, включая Vision, Octo Browser и ShardBrowser."
 icon: git-alt
 ---
 
@@ -12,12 +12,12 @@ icon: git-alt
 <mark style="color:purple;">**Антидетект-браузеры:**</mark>
 
 * [<mark style="color:$success;">Vision</mark>](../../setup-guides/antidetect-browsers/vision-browser.md): доступное и надёжное решение среди платных браузеров с поддержкой UDP, QUIC, Smart Fingerprint и других полезных функций. Более 60% команд на нашем сайте выбирают именно его.
+* [Octo Browser](https://blog.octobrowser.net/udp-proxy-support-in-octo-browser): передаёт UDP через SOCKS5 с версии 3.0.6. Если прокси поддерживает UDP, после проверки рядом с IP появится значок `UDP`.
+* [<mark style="color:$tint;">ShardBrowser</mark>](../shardx-launcher.md): наше бесплатное решение с открытым исходным кодом, большим выбором профилей и корректной поддержкой UDP и QUIC.
 
 {% hint style="success" %}
-Связка наших [ISP Proxy](https://dashboard.shardx.com/en/isp-proxy) с браузером [Vision](../../setup-guides/antidetect-browsers/vision-browser.md) или бесплатным [ShardBrowser](../shardx-launcher.md) является одним из рекомендуемых вариантов для работы с UDP через прокси. ISP Proxy также поддерживает смену сетевого отпечатка [p0f](../p0f-spoofing.md).
+Для работы с UDP в [Vision](../../setup-guides/antidetect-browsers/vision-browser.md), [Octo Browser](https://blog.octobrowser.net/udp-proxy-support-in-octo-browser) или бесплатном [ShardBrowser](../shardx-launcher.md) рекомендуем подключить [ISP Proxy](https://dashboard.shardx.com/en/isp-proxy) по протоколу SOCKS5. На ISP-прокси также можно менять сетевой отпечаток [p0f](../p0f-spoofing.md).
 {% endhint %}
-
-* [<mark style="color:$tint;">ShardBrowser</mark>](../shardx-launcher.md): наше бесплатное решение с открытым исходным кодом, большим выбором профилей и корректной поддержкой UDP и QUIC.
 
 <mark style="color:purple;">**Windows:**</mark>
 

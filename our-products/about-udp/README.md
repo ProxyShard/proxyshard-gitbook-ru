@@ -29,9 +29,9 @@ UDP используют многие онлайн-игры, а также пр�
 | [Datacenter](../datacenter-proxies.md) | Есть во всех локациях |
 | [ISP](../isp-proxies.md) | Есть во всех локациях |
 | [Mobile](../mobile-proxies.md) | Есть |
-| [Standard Residential](../residential-proxies/standard-residential.md) | Есть, кроме США; действуют [ограничения по портам](../restrictions.md) |
-| [Unlimited Residential](../residential-proxies/unlimited-residential-proxy.md) | Есть, кроме США; действуют [ограничения по портам](../restrictions.md) |
-| [Premium Residential](../residential-proxies/premium-residential.md) | Есть во всех локациях, [кроме отдельных городов и устройств macOS/iOS](../restrictions.md) |
+| [Standard Residential](../residential-proxies/standard-residential.md) | Да, с [ограничением по портам](../restrictions.md) |
+| [Unlimited Residential](../residential-proxies/unlimited-residential-proxy.md) | Да, с [ограничением по портам](../restrictions.md) |
+| [Premium Residential](../residential-proxies/premium-residential.md) | Да, [кроме отдельных городов и некоторых сессий на macOS и iOS](../restrictions.md) |
 
 Для передачи UDP используйте SOCKS5 и приложение с поддержкой `UDP ASSOCIATE`. Подходящие варианты перечислены в разделе [Программные решения для включения WebRTC](webrtc-software-solutions.md).
 
