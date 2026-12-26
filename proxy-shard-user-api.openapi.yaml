@@ -19,7 +19,7 @@
 openapi: 3.0.3
 info:
   title: "Биллинг пользовательского API ShardX"
-  version: 1.4.4
+  version: 1.4.5
 servers:
   - url: https://user-api.shardx.com
 security:
@@ -35,17 +35,17 @@ tags:
 
       **Сведения о заказе и профили.** `GET /user/api/proxies/profile` возвращает сведения о заказе пакета: трафик, пароль и логин прокси, параметры пакета (`features`). Профили (`/user/api/proxies/profiles`) это сохранённые настройки строки прокси для заказа, у каждого из них свой логин или свой IP-порт.
 
-      **Строка прокси.** Хост и порты те же, что у вашего заказа (HTTP `8080`, SOCKS5 `1080`). Пароль: `proxy_password` из сведений о заказе (`GET /user/api/proxies/profile`) или пароль саб-пользователя. Имя пользователя: ваш логин (`proxy_username` или `username` саб-пользователя), после которого при необходимости идут пары `-key-value`, например `mylogin-country-us-region-texas-city-dallas-sid-ab12cd34-ttl-1800`:
-      * `country` (ISO-код или `any`), `region`, `city`, `isp`, `asn`: коды из методов локаций (`/user/api/proxies/countries`, `regions`, `cities`, `isps`); дефис внутри значения невозможен;
+      **Строка прокси.** Хост и порты те же, что у вашего заказа (HTTP `8080`, SOCKS5 `1080`). Пароль: `proxy_password` из сведений о заказе (`GET /user/api/proxies/profile`) или саб-пользователя. Имя пользователя: ваш логин (`proxy_username` заказа или саб-пользователя), после которого при необходимости идут пары `-key-value`, например `mylogin-country-us-region-texas-city-dallas-sid-ab12cd34-ttl-1800`:
+      * `country` (ISO-код или `any`), `region`, `city`, `isp`: коды из методов локаций (`/user/api/proxies/countries`, `regions`, `cities`, `isps`); дефис внутри значения невозможен;
       * `sid` задаёт идентификатор Sticky-сессии. Допустимы `[A-Za-z0-9_]{1,64}` с учётом регистра. Без `sid` каждое новое соединение может получить другой IP.
       * `ttl` задаёт длительность сессии от 60 до 86 400 секунд. Допустимы секунды (`-ttl-1800`) или длительность в формате `XhYmZs` (`-ttl-30m`). В кабинете значение `TTL = 0` соответствует 24 часам.
       * Для `Sticky` кабинет формирует логин с `sid` без параметра `session_mode`. Если устройство отключится, IP может смениться. Для `Static IP` на Premium в логине есть `sid` и `-session_mode-2`. Если устройство отключится, прокси ждёт его возвращения до конца `TTL`. Пока устройство недоступно, подключиться через эту сессию нельзя.
       * На Premium `os` выбирает ОС устройства (`windows`, `macos`, `linux`, `android`, `ios`). Для выбора мобильного провайдера укажите страну и `-type-mobile`. Регион и город для выбора провайдера или типа сети не обязательны.
       * `-speed-medium` задаёт порог 10 Мбит/с, `-speed-high` — 25 Мбит/с. Фильтр скорости доступен для Sticky на Standard и Premium. Без `speed` скорость при выборе устройства не учитывается.
       * `-fallback-best` разрешает выбрать ближайшую доступную скорость, если ни одно подходящее устройство не достигает порога. В кабинете `Best` выбран по умолчанию. Для строгого отбора по скорости (`Fallback → Off`) укажите `-speed-medium` или `-speed-high` без `-fallback-best`. Если устройство с нужной скоростью не найдено, соединение не установится. Без `speed` параметр `fallback` не действует.
-      * `-udp` — флаг без значения. В режимах `Sticky`, `Rotating` и `Static IP` он ограничивает выбор устройствами с поддержкой UDP. Без флага устройство может поддерживать UDP или работать без него. В Sticky-сессии с `-udp` TCP и UDP выходят через один IP. Если устройство сессии не поддерживает UDP, прокси возвращает код `4004`.
+      * `-udp` — флаг без значения. В режимах `Sticky`, `Rotating` и `Static IP` он ограничивает выбор устройствами с поддержкой UDP. Без флага устройство может поддерживать UDP или работать без него. Если устройство сессии не поддерживает UDP, прокси возвращает код `4004`.
 
-      Параметры пакета возвращаются в `features` при вызове `GET /user/api/proxies/profile`. Для конкретного подключения скорость задаётся в логине, для сохранённого профиля — в поле `speed` самого профиля. Неизвестные ключи со значением игнорируются. При подключении по логину профиля (`rp_…`) или его IP-порту применяются настройки профиля. Реселлеры могут переименовать ключи и разделители (`/user/api/proxies/login-format`).
+      Параметры пакета возвращаются в `features` при вызове `GET /user/api/proxies/profile`. Для конкретного подключения скорость задаётся в логине, для сохранённого профиля — в поле `speed` самого профиля. Неизвестные ключи со значением игнорируются. При подключении по логину профиля или его IP-порту применяются настройки профиля. Реселлеры могут переименовать ключи и разделители (`/user/api/proxies/login-format`).
 
       **Коды ошибок прокси.** Когда прокси отклоняет соединение, HTTP-клиент получает статус из таблицы с пустым телом и двумя заголовками: `X-Error-Code` (код) и `X-Error-Message` (его текст); у `407` есть также заголовок `Proxy-Authenticate: Basic realm="proxy"`. SOCKS5-клиент получает ответ из таблицы (в SOCKS5 нет текста: ориентируйтесь на ответ и при необходимости повторите запрос по HTTP, чтобы узнать код). Ответы самого целевого сайта (после `200 Connection Established` или ответа SOCKS5 `00`) передаются как есть.
 
@@ -63,7 +63,7 @@ tags:
       | 3002 | 403 | `02` | Целевой IP-адрес заблокирован | Не повторяйте: частный или заблокированный адрес |
       | 3003 | 403 | `02` | Целевой порт заблокирован | Используйте другой порт |
       | 3004 | 400 | `07` / `08` | Некорректный запрос | Исправьте запрос: целевой адрес, метод, заголовки, команду SOCKS5 или тип адреса |
-      | 4001 | 503 | `01` | Нет выходного узла для запрошенной локации | Расширьте таргетинг: страна вместо города, без ISP/ASN/`type-mobile` |
+      | 4001 | 503 | `01` | Нет выходного узла для запрошенной локации | Расширьте таргетинг: страна вместо города, без ISP/`type-mobile` |
       | 4002 | 503 | `01` | Выходной узел недоступен | Повторите запрос; для sticky-сессии используйте новый `sid` |
       | 4003 | 504 | `04` | Таймаут выходного узла | Повторите запрос; увеличьте таймаут клиента |
       | 4004 | 503 | `01` | Выходной узел сессии не поддерживает UDP | Используйте новый `sid` для UDP |
@@ -90,6 +90,21 @@ components:
         enum:
           - standart
           - premium
+    SubUserId:
+      in: path
+      name: user_id
+      required: true
+      description: 'ID саб-пользователя (`user_id` из списка саб-пользователей)'
+      schema:
+        type: string
+    ProfileId:
+      in: path
+      name: profile_id
+      required: true
+      description: 'UUID профиля'
+      schema:
+        type: string
+        format: uuid
     IdempotencyKey:
       in: header
       name: Idempotency-Key
@@ -162,14 +177,14 @@ components:
             $ref: '#/components/schemas/ApiError'
     NotUpdated:
       description: |
-        Если метод недоступен для заказа, проверьте `features_new` в ответе `GET /user/api/proxies/profile`. Возможные сообщения сервера: `Profiles are available after the order update` и `Available after the order update`.
+        Если метод недоступен для заказа, проверьте `features_new` в ответе `GET /user/api/proxies/profile`. Возможные сообщения сервера: `Profiles are available after the order update` и `Available after the order update`. `not_found`: профиль или саб-пользователь не найден.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
     Refused:
       description: |
-        Ошибка проверки или запрос отклонён; ничего не изменилось. `code` называет причину, `message` поясняет её. Коды: `validation`, `not_found`, `profiles_not_for_plan`, `profiles_off`, `profiles_full`, `profile_deleted`, `profile_other_order`, `profile_no_own_limit`, `os_off`, `isp_off`, `speed_off`, `type_off` (`<name>_off`: параметр выключен в `features`), `speed_not_in_plan`, `type_premium_only`, `type_needs_country`, `isp_not_mobile`, `order_off`, `traffic_short`, `traffic_conflict`, `rotation_too_often`, `revision_conflict`, `login_taken`, `login_format_not_allowed`; любой другой отказ: `rejected`. 400 простым текстом: нет активного заказа `proxy_type`.
+        Ошибка проверки или запрос отклонён; ничего не изменилось. `code` называет причину, `message` поясняет её. Коды: `validation`, `not_found`, `profiles_not_for_plan`, `profiles_off`, `profiles_full`, `profile_deleted`, `profile_other_order`, `profile_no_own_limit`, `ip_overlap` (адрес из `allowed_ips` уже есть в другом списке на порту профиля), `password_in_use` (выберите другой пароль), `include_profiles_too_many` (слишком много профилей в статистике саб-пользователя), `os_off`, `isp_off`, `speed_off`, `type_off` (`<name>_off`: параметр выключен в `features`), `speed_not_in_plan`, `type_premium_only`, `type_needs_country`, `isp_not_mobile`, `country_unknown`, `region_unknown`, `city_unknown`, `isp_unknown` (кода нет в списках локаций), `order_off`, `traffic_short`, `traffic_conflict`, `rotation_too_often`, `revision_conflict`, `login_taken`, `login_format_not_allowed`, `customer_not_active`; любой другой отказ: `rejected`. 400 простым текстом: нет активного заказа `proxy_type`.
       content:
         application/json:
           schema:
@@ -178,6 +193,58 @@ components:
           schema:
             type: string
             example: User don't have active order with this proxy type
+    ResellerOnly:
+      description: '`reseller_only`: профили саб-пользователей доступны только реселлерам'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    SubUserProfile:
+      description: 'Профиль'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              profile:
+                $ref: '#/components/schemas/Profile'
+            required:
+              - success
+              - profile
+    ProfileSaved:
+      description: 'Профиль после изменения. Если профиль создан этим запросом, в нём есть `proxy_password`'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              profile:
+                $ref: '#/components/schemas/Profile'
+            required:
+              - success
+              - profile
+    ProfilePassword:
+      description: 'Собственный пароль профиля. `null`: пароль неизвестен, задайте новый через `POST …/password`'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              profile:
+                type: string
+                format: uuid
+              proxy_password:
+                type: string
+                nullable: true
+            required:
+              - success
+              - profile
     IdempotencyMismatch:
       description: Этот Idempotency-Key уже использован с другим запросом
       content:
@@ -218,6 +285,28 @@ components:
         - socks_port
         - until
         - status
+    ProfileRotationResult:
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+            - cooldown
+            - invalid_link
+            - unavailable
+        message:
+          type: string
+        sticky:
+          type: boolean
+          nullable: true
+          description: 'Только при `ok`. `false`: профиль в режиме Rotating, его IP и так меняется при каждом соединении'
+        retry_after:
+          type: integer
+          description: 'При `ok` и `cooldown`: через сколько секунд можно сменить IP снова'
     ApiError:
       type: object
       properties:
@@ -835,10 +924,14 @@ components:
           enum:
             - standart
             - premium
-        login:
+        proxy_username:
           type: string
           nullable: true
-          description: Имя пользователя профиля (`rp_…`), используется с `proxy_password` заказа
+          description: 'Логин профиля из 12 букв и цифр. `null`, если профиль подключается по IP. Используется с собственным `proxy_password` профиля: пароль заказа к нему не подходит.'
+        proxy_password:
+          type: string
+          nullable: true
+          description: 'Собственный пароль профиля. `null`: пароль неизвестен, задайте новый через `POST …/password`'
         country:
           type: string
           nullable: true
@@ -895,7 +988,7 @@ components:
         connection:
           type: object
           description: |
-            Как подключаться: по паролю `{host, http_port, socks5_port, login, auth: "password"}`; по IP `{host, port, protocols: ["http", "socks5"], auth: "ip"}`
+            Как подключаться: по паролю `{host, http_port, socks5_port, proxy_username, auth: "password"}`; по IP `{host, port, protocols: ["http", "socks5"], auth: "ip"}`
           properties:
             host:
               type: string
@@ -905,7 +998,7 @@ components:
               type: integer
             port:
               type: integer
-            login:
+            proxy_username:
               type: string
             protocols:
               type: array
@@ -1005,8 +1098,86 @@ components:
         cap_bytes:
           type: string
           description: Начальный лимит трафика профиля при создании, байты десятичной строкой; дальше через `…/data/add|subtract`
+        proxy_password:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 'Собственный пароль профиля: 1–255 байт без управляющих символов. Он не должен совпадать с паролями заказа, саб-пользователей и других профилей (`password_in_use`). Если не задать его при создании, API придумает случайный. Другой пароль у существующего профиля заменяет прежний и закрывает соединения, открытые с ним.'
       required:
         - name
+    SubUserProfileBulkRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - create
+            - delete
+        count:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: '`create`: число профилей'
+        profile:
+          $ref: '#/components/schemas/ProfileRequest'
+        profiles:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: '`delete`: UUID профилей'
+          items:
+            type: string
+            format: uuid
+      required:
+        - action
+    SubUserProfileBulkResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: 'Все профили обработаны без отказов'
+        failed:
+          type: integer
+        profiles_left:
+          type: integer
+          nullable: true
+          description: 'Сколько ещё профилей можно создать; `null`, если предел не сообщается'
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              profile:
+                type: string
+                format: uuid
+              result:
+                type: string
+                enum:
+                  - created
+                  - unchanged
+                  - deleted
+                  - absent
+                  - failed
+              data:
+                type: object
+                description: 'Профиль при создании, вместе с `proxy_username` и `proxy_password`'
+              rotation_url:
+                type: string
+                description: 'Ссылка ротации созданного профиля'
+              code:
+                type: string
+              warning_code:
+                type: string
+                description: 'Профиль создан, но часть настроек отклонена, например лимит трафика'
+              message:
+                type: string
+            required:
+              - profile
+              - result
+      required:
+        - success
+        - failed
+        - results
     LoginFormat:
       type: object
       description: |
@@ -1017,9 +1188,10 @@ components:
         available:
           type: boolean
           description: '`false`: это не аккаунт реселлера или у заказа ещё нет формата строки (`features_new` равно false); других полей тогда нет'
-        login:
+        proxy_username:
           type: string
           nullable: true
+          description: 'Логин: начало имени пользователя в строке прокси'
         original:
           type: boolean
           description: Строки `plan-…` принимаются (по умолчанию true)
@@ -2274,7 +2446,7 @@ paths:
 
         По умолчанию учитывается только собственный трафик аккаунта. Передайте `include_sub_users=true`, чтобы добавить всех саб-пользователей аккаунта.
 
-        Период считается целыми днями (UTC; `timezone` принимается и игнорируется): `start` и `end` принимают одни и те же форматы, дата-время обрезается до дня, а `end` ровно в `00:00` этот день не включает; без `end` период заканчивается сегодня, без `start` охватывает 7 дней до `end`. `requests` доступны для периодов до 31 дня: более длинный период `overall` даёт трафик по дням с `requests: 0`; `domains` принимает период до 31 дня. `limit` (1–1024) и `offset` разбивают на страницы `overall` и `domains`: без `limit` `overall` возвращает весь период, а `domains` до 1024 хостов.
+        Период считается целыми днями (UTC; `timezone` принимается и игнорируется): `start` и `end` принимают одни и те же форматы, дата-время обрезается до дня, а `end` ровно в `00:00` этот день не включает; без `end` период заканчивается сегодня, без `start` охватывает 7 дней до `end`. Период для `overall` и `domains` — до 31 дня, на более длинный ответ — `400`. `limit` (1–1024) и `offset` разбивают на страницы `overall` и `domains`: без `limit` `overall` возвращает весь период, а `domains` до 1024 хостов.
 
         `next` и `previous`: ссылки на соседние страницы (`null` на краях).
       parameters:
@@ -2384,6 +2556,13 @@ paths:
           schema:
             type: string
         - in: query
+          name: include_profiles
+          required: false
+          description: 'При `true` статистика считается по саб-пользователю вместе с его профилями. По умолчанию трафик профилей не входит. Если профилей больше 127, приходит 400 `include_profiles_too_many`.'
+          schema:
+            type: boolean
+            default: false
+        - in: query
           name: limit
           required: false
           description: Размер страницы; для перехода между страницами используйте `next` / `previous` из ответа
@@ -2455,9 +2634,9 @@ paths:
                           type: string
                         first_name:
                           type: string
-                        username:
+                        proxy_username:
                           type: string
-                          description: Логин саб-пользователя, начало его строки прокси
+                          description: 'Логин: начало имени пользователя в строке прокси'
                         is_active:
                           type: boolean
                           description: Саб-пользователь включён
@@ -2516,9 +2695,9 @@ paths:
                           type: string
                         first_name:
                           type: string
-                        username:
+                        proxy_username:
                           type: string
-                          description: Логин саб-пользователя, начало его строки прокси
+                          description: 'Логин: начало имени пользователя в строке прокси'
                         is_active:
                           type: boolean
                           description: Саб-пользователь включён
@@ -2681,9 +2860,9 @@ paths:
                           type: string
                         first_name:
                           type: string
-                        username:
+                        proxy_username:
                           type: string
-                          description: Логин саб-пользователя, начало его строки прокси
+                          description: 'Логин: начало имени пользователя в строке прокси'
                         is_active:
                           type: boolean
                           description: Саб-пользователь включён
@@ -3343,7 +3522,7 @@ paths:
         - Residential Proxies
       summary: Список профилей
       description: |
-        Возвращает профили вашего заказа Standard (`standart`) или Premium (`premium`). Для подключения используйте логин профиля `rp_…` с паролем заказа или порт профиля с доступом по IP. В каждом профиле можно задать свой лимит трафика.
+        Возвращает профили вашего заказа Standard (`standart`) или Premium (`premium`). Для подключения используйте логин и пароль профиля или порт профиля с доступом по IP. Паролей в списке нет: получите пароль через `GET /user/api/proxies/profiles/{profile_id}/password`. В каждом профиле можно задать свой лимит трафика.
       parameters:
         - $ref: '#/components/parameters/ProxyType'
       responses:
@@ -3389,7 +3568,7 @@ paths:
         - Residential Proxies
       summary: Создать или изменить профиль
       description: |
-        Создаёт профиль с вашим UUID или приводит его в соответствие с телом запроса. Повтор того же тела ничего не меняет, поэтому повторять запрос безопасно. Порт профиля не меняется. Если новый список адресов пересекается со списком другого профиля на этом порту, запрос отклоняется с 409: уберите этот адрес или создайте новый профиль. Изменения применяются к новым соединениям и не затрагивают другие профили.
+        Создаёт профиль с вашим UUID или приводит его в соответствие с телом запроса. Повтор того же тела ничего не меняет, поэтому повторять запрос безопасно. При создании в ответе приходит `proxy_password`, собственный пароль профиля. Порт профиля не меняется. Если новый список адресов пересекается с другим списком на этом порту, приходит 400 `ip_overlap`: уберите этот адрес или создайте новый профиль. Изменения применяются к новым соединениям и не затрагивают другие профили.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - in: path
@@ -3415,19 +3594,7 @@ paths:
               udp: true
       responses:
         '200':
-          description: Профиль после изменения
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  profile:
-                    $ref: '#/components/schemas/Profile'
-                required:
-                  - success
-                  - profile
+          $ref: '#/components/responses/ProfileSaved'
         '400':
           $ref: '#/components/responses/Refused'
         '401':
@@ -3436,7 +3603,7 @@ paths:
           $ref: '#/components/responses/NotUpdated'
         '409':
           description: |
-            Если в ответе есть `idempotency_state`, проверьте состояние операции с тем же `Idempotency-Key`. При пересечении `allowed_ips` со списком другого профиля на том же порту уберите конфликтующий адрес или подсеть либо создайте новый профиль.
+            Если в ответе есть `idempotency_state`, проверьте состояние операции с тем же `Idempotency-Key`.
         '500':
           $ref: '#/components/responses/ServerError'
         '502':
@@ -3473,6 +3640,63 @@ paths:
                 required:
                   - success
                   - message
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /user/api/proxies/profiles/{profile_id}/password:
+    get:
+      tags:
+        - Residential Proxies
+      summary: 'Получить пароль профиля'
+      parameters:
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfilePassword'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+    post:
+      tags:
+        - Residential Proxies
+      summary: 'Задать новый пароль профиля'
+      description: |
+        Устанавливает переданный пароль, а без `proxy_password` создаёт случайный. Прежний пароль перестаёт работать, соединения с ним закрываются. Другие профили и пароль заказа не затрагиваются.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                proxy_password:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfilePassword'
         '400':
           $ref: '#/components/responses/Refused'
         '401':
@@ -3634,13 +3858,396 @@ paths:
           $ref: '#/components/responses/TemporaryError'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /user/api/proxies/sub-user/{user_id}/profiles:
+    get:
+      tags:
+        - Residential Proxies
+      summary: 'Список профилей саб-пользователя (для реселлеров)'
+      description: |
+        Возвращает профили саб-пользователя. Доступно только реселлерам, остальные получат 403 `reseller_only`. Профиль саб-пользователя работает как профиль вашего заказа: у него свой логин и пароль или порт с доступом по IP, ссылка ротации и собственный лимит трафика внутри лимита саб-пользователя. Каждый байт списывается с профиля, саб-пользователя и вашего пакета. Соединения и скорость общие: лимиты саб-пользователя действуют на него и все его профили вместе. `total`: сколько профилей найдено, `profiles_left`: сколько ещё можно создать (`null`, если предел не сообщается).
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProxyType'
+        - in: query
+          name: search
+          required: false
+          description: 'Часть имени или логина профиля без учёта регистра, до 128 символов'
+          schema:
+            type: string
+        - in: query
+          name: offset
+          required: false
+          description: 'Сколько профилей пропустить'
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: limit
+          required: false
+          description: 'Размер страницы'
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: 'Страница профилей саб-пользователя'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  total:
+                    type: integer
+                  offset:
+                    type: integer
+                  limit:
+                    type: integer
+                    nullable: true
+                  profiles_left:
+                    type: integer
+                    nullable: true
+                  profiles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Profile'
+                required:
+                  - success
+                  - count
+                  - total
+                  - profiles
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+  /user/api/proxies/sub-user/{user_id}/profiles/bulk:
+    post:
+      tags:
+        - Residential Proxies
+      summary: 'Создать или удалить профили саб-пользователя одним запросом (для реселлеров)'
+      description: |
+        `create`: создаёт `count` профилей (1–100) с настройками из `profile`, как в `PUT` профиля. Имена: `name 1`, `name 2` и так далее; для одного профиля просто `name`. Если места не хватает, приходит 409 `profiles_full` с `profiles_left`, и ни один профиль не создаётся. С тем же Idempotency-Key повтор вернёт те же профили (`unchanged`), без ключа каждый запрос создаёт новые. Для каждого созданного профиля приходят `proxy_password` и `rotation_url`. `delete`: удаляет до 100 профилей по UUID; если профиля нет, результат `absent`. У каждого профиля свой результат.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProxyType'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubUserProfileBulkRequest'
+            example:
+              action: create
+              count: 10
+              profile:
+                name: shop
+                country: us
+                sticky: true
+      responses:
+        '200':
+          description: 'Результат по каждому профилю'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubUserProfileBulkResponse'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '409':
+          description: '`profiles_full`: для новых профилей не хватает места'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /user/api/proxies/sub-user/{user_id}/profiles/{profile_id}:
+    get:
+      tags:
+        - Residential Proxies
+      summary: 'Профиль саб-пользователя (для реселлеров)'
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      responses:
+        '200':
+          $ref: '#/components/responses/SubUserProfile'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+    put:
+      tags:
+        - Residential Proxies
+      summary: 'Создать или изменить профиль саб-пользователя (для реселлеров)'
+      description: |
+        Работает как `PUT /user/api/proxies/profiles/{profile_id}`, но для саб-пользователя. `allowed_ips` включает доступ по IP, `proxy_password` задаёт пароль, `cap_bytes` задаёт собственный лимит трафика внутри лимита саб-пользователя. При создании в ответе приходит `proxy_password`. Для профилей, созданных до появления собственного лимита, `cap_bytes` вернёт 400 `profile_no_own_limit`.
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+            example:
+              name: shop-us
+              country: us
+              sticky: true
+              ttl_secs: 1800
+              cap_bytes: '1073741824'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfileSaved'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Residential Proxies
+      summary: 'Удалить профиль саб-пользователя (для реселлеров)'
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      responses:
+        '200':
+          description: 'Профиль удалён'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /user/api/proxies/sub-user/{user_id}/profiles/{profile_id}/password:
+    get:
+      tags:
+        - Residential Proxies
+      summary: 'Получить пароль профиля саб-пользователя (для реселлеров)'
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfilePassword'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+    post:
+      tags:
+        - Residential Proxies
+      summary: 'Задать новый пароль профиля саб-пользователя (для реселлеров)'
+      description: |
+        Устанавливает переданный пароль, а без `proxy_password` создаёт случайный. Соединения с прежним паролем закрываются.
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                proxy_password:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfilePassword'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /user/api/proxies/sub-user/{user_id}/profiles/{profile_id}/rotation:
+    post:
+      tags:
+        - Residential Proxies
+      summary: 'Выпустить ссылку ротации профиля саб-пользователя (для реселлеров)'
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      responses:
+        '200':
+          $ref: '#/components/responses/SubUserProfile'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+    delete:
+      tags:
+        - Residential Proxies
+      summary: 'Отозвать ссылку ротации профиля саб-пользователя (для реселлеров)'
+      parameters:
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/ProxyType'
+      responses:
+        '200':
+          $ref: '#/components/responses/SubUserProfile'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+  /user/api/proxies/sub-user/{user_id}/profiles/{profile_id}/data/{op}:
+    post:
+      tags:
+        - Residential Proxies
+      summary: 'Добавить или убавить трафик в лимите профиля саб-пользователя (для реселлеров)'
+      description: |
+        Меняет собственный лимит трафика профиля внутри лимита саб-пользователя (первое изменение создаёт его). Трафик по-прежнему списывается с саб-пользователя и вашего пакета. С тем же Idempotency-Key повтор не изменит лимит дважды.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/SubUserId'
+        - $ref: '#/components/parameters/ProfileId'
+        - in: path
+          name: op
+          required: true
+          description: '`add` или `subtract` (любое другое значение: 404)'
+          schema:
+            type: string
+            enum:
+              - add
+              - subtract
+        - $ref: '#/components/parameters/ProxyType'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Нужно указать `data` или `data_bytes`; при обоих используется `data_bytes`.
+              properties:
+                data:
+                  type: number
+                  format: double
+                  minimum: 0.01
+                  maximum: 100000
+                  description: Объём в ГБ (1 ГБ = 1 073 741 824 байт), до 2 знаков после запятой
+                data_bytes:
+                  type: integer
+                  format: int64
+                  description: Объём в байтах, не больше 100 000 ГБ
+      responses:
+        '200':
+          $ref: '#/components/responses/SubUserProfile'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ResellerOnly'
+        '404':
+          $ref: '#/components/responses/NotUpdated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/TemporaryError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /user/api/rotate/{token}:
     get:
       tags:
         - Residential Proxies
       summary: Сменить IP профиля по публичной ссылке
       description: |
-        Публичная ссылка из `POST /user/api/proxies/profiles/{profile_id}/rotation`; API-ключ не нужен: токен и есть единственный ключ, храните его в секрете. Sticky-сессия профиля получает новый IP; открытые соединения профиля переподключаются. Не чаще одного раза в секунду на ссылку. `POST` делает то же самое.
+        Публичная ссылка из `POST /user/api/proxies/profiles/{profile_id}/rotation`; API-ключ не нужен: токен и есть единственный ключ, храните его в секрете. В браузере открывается страница; с `Accept: application/json` (без `text/html`) приходит JSON. Не чаще одного раза в минуту на профиль. `POST` делает то же самое.
       security: []
       parameters:
         - in: path
@@ -3651,26 +4258,46 @@ paths:
             minLength: 43
             maxLength: 43
       responses:
-        '204':
-          description: IP сменится
+        '200':
+          description: 'Смена IP принята (`status` равен `ok`). Sticky-профиль получает новый IP: его открытые соединения переподключатся за несколько секунд. Профиль в режиме Rotating и так меняет IP при каждом новом соединении, поэтому ничего не меняется (`sticky` равен `false`). `retry_after`: через сколько секунд можно сменить IP снова.'
+          content:
+            text/html:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileRotationResult'
         '404':
-          description: '`Rotation link not found` (неизвестная или отозванная ссылка)'
+          description: '`invalid_link`: ссылка неизвестна, отозвана или перевыпущена, либо профиль удалён'
           content:
+            text/html:
+              schema:
+                type: string
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ProfileRotationResult'
         '429':
-          description: '`Not more than once a second` (также после слишком большого числа неизвестных ссылок с одного адреса)'
+          description: '`cooldown`: с прошлой смены IP этого профиля прошло меньше минуты (у каждого профиля свой счётчик) или с одного адреса пришло слишком много неизвестных ссылок. `retry_after` и заголовок `Retry-After` показывают, через сколько секунд можно повторить.'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
           content:
+            text/html:
+              schema:
+                type: string
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ProfileRotationResult'
         '503':
-          description: '`Rotation is temporarily unavailable`; повторите запрос'
+          description: '`unavailable`: сервис смены IP не отвечает; повторите через минуту'
           content:
+            text/html:
+              schema:
+                type: string
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ProfileRotationResult'
     post:
       tags:
         - Residential Proxies
@@ -3686,26 +4313,46 @@ paths:
             minLength: 43
             maxLength: 43
       responses:
-        '204':
-          description: IP сменится
+        '200':
+          description: 'Смена IP принята (`status` равен `ok`). Sticky-профиль получает новый IP: его открытые соединения переподключатся за несколько секунд. Профиль в режиме Rotating и так меняет IP при каждом новом соединении, поэтому ничего не меняется (`sticky` равен `false`). `retry_after`: через сколько секунд можно сменить IP снова.'
+          content:
+            text/html:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileRotationResult'
         '404':
-          description: '`Rotation link not found`'
+          description: '`invalid_link`: ссылка неизвестна, отозвана или перевыпущена, либо профиль удалён'
           content:
+            text/html:
+              schema:
+                type: string
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ProfileRotationResult'
         '429':
-          description: '`Not more than once a second`'
+          description: '`cooldown`: с прошлой смены IP этого профиля прошло меньше минуты (у каждого профиля свой счётчик) или с одного адреса пришло слишком много неизвестных ссылок. `retry_after` и заголовок `Retry-After` показывают, через сколько секунд можно повторить.'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
           content:
+            text/html:
+              schema:
+                type: string
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ProfileRotationResult'
         '503':
-          description: '`Rotation is temporarily unavailable`'
+          description: '`unavailable`: сервис смены IP не отвечает; повторите через минуту'
           content:
+            text/html:
+              schema:
+                type: string
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ProfileRotationResult'
   /health:
     get:
       tags:

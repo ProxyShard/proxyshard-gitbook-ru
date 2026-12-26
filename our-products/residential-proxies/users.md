@@ -54,3 +54,33 @@ icon: users
 Если закончился трафик всего заказа, увеличения лимита пользователя недостаточно. Нажмите `Add Traffic` вверху вкладки `Users` и [пополните заказ](../../site-navigation/buying-and-renewing/buying-residential-proxies.md).
 
 Через API можно [создать пользователя](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user), [получить список пользователей](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-users), [увеличить](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-data-add) или [уменьшить](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-data-subtract) лимит трафика и [проверить расход по дням и доменам](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-analytics-kind).
+
+## Профили пользователей для реселлеров
+
+Если у вас аккаунт реселлера, через API можно создавать профили для своих пользователей. Каждый профиль хранит локацию и режим сессии и подключается по своему логину и паролю или с разрешённого IP. Без статуса реселлера API вернёт `403` с кодом `reseller_only`.
+
+1. Возьмите `user_id` из [списка пользователей](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-users).
+2. Сгенерируйте UUID для профиля и отправьте [запрос PUT](https://docs.shardx.com/shardx-api/residential-proxies#put-user-api-proxies-sub-user-user_id-profiles-profile_id). Поля те же, что у [обычного профиля](profiles.md). В примере профиль может израсходовать 1 ГБ.
+
+```http
+PUT /user/api/proxies/sub-user/{user_id}/profiles/{profile_id}?proxy_type=premium
+Authorization: Bearer <API_KEY>
+Content-Type: application/json
+
+{
+  "name": "Dallas",
+  "country": "us",
+  "sticky": true,
+  "ttl_secs": 1800,
+  "cap_bytes": "1073741824"
+}
+```
+
+3. Возьмите из ответа `proxy_username` и `proxy_password` профиля. Они есть и в списке профилей. Пароль можно отдельно [получить](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-profiles-profile_id-password) или [сменить](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-profiles-profile_id-password).
+4. Передайте их пользователю вместе с хостом и портом из `connection`. Если вы указали `allowed_ips`, для подключения достаточно `host` и `port`.
+
+Лимит профиля действует внутри лимита пользователя. Трафик профиля списывается с профиля, с пользователя и с вашего заказа. Если у пользователя закончился трафик, его профили тоже перестанут работать, даже если их собственный лимит не исчерпан.
+
+Соединения и скорость у пользователя и его профилей общие. Ограничения пользователя действуют на них всех вместе.
+
+Одним запросом можно [создать или удалить до 100 профилей](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-profiles-bulk). Лимит профиля [меняется отдельным запросом](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-profiles-profile_id-data-op). Чтобы увидеть расход пользователя вместе с профилями, добавьте `include_profiles=true` в [запрос статистики](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-analytics-kind).
