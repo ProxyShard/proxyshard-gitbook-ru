@@ -5,28 +5,32 @@ icon: clipboard-list
 
 # Инструкция по настройке
 
-Перед настройкой программы откройте нужный [заказ](https://dashboard.shardx.com/products) и подготовьте данные подключения.
+Прежде чем добавлять прокси в программу, скопируйте строку подключения из заказа.
 
 {% hint style="info" %}
-В примерах ниже используется `SOCKS5`. Для датацентровых и ISP-прокси HTTP и SOCKS5 работают на одном порту. Переключатель HTTP / SOCKS5 в заказе меняет только формат отображаемой строки и оставлен для совместимости со старыми настройками. В программе выберите нужный протокол и используйте порт, указанный в заказе.
+Для датацентровых и ISP-прокси HTTP и SOCKS5 работают на одном порту. Переключатель HTTP / SOCKS5 в заказе меняет только формат отображаемой строки и оставлен для совместимости со старыми настройками. В программе выберите нужный протокол и используйте порт, указанный в заказе.
 {% endhint %}
 
 ## Резидентские прокси
 
-1. В блоке `Proxy settings` выберите страну и задайте параметры сессии: `Session`, `Relay` и `Protocol`.
-2. Нажмите `Generate proxy`.
-3. Скопируйте готовую строку из блока `Proxy List`.
+[Откройте заказ](https://dashboard.shardx.com/en/residential-premium) и перейдите на вкладку `Configuration`.
+
+1. В поле `Country` выберите страну или оставьте `Random`, если подойдёт любая.
+2. В блоке `Connection` нажмите `Generate proxy`.
+3. Скопируйте готовую строку из `Proxy List` и вставьте её в настройки прокси в программе.
+
+После перезагрузки страницы `Proxy List` очистится. Чтобы сохранить все строки, нажмите `Copy all` или выгрузите их в файл через `Export All`.
 
 <figure>
   <picture>
-    <source srcset="../.gitbook/assets/residential-proxy-setup_black.png" media="(prefers-color-scheme: dark)">
-    <img src="../.gitbook/assets/residential-proxy-setup_white.png" alt="Генерация резидентского прокси">
+    <source srcset="../.gitbook/assets/residential-quick-start_black.png" media="(prefers-color-scheme: dark)">
+    <img src="../.gitbook/assets/residential-quick-start_white.png" alt="Выбор страны, кнопка Generate proxy и готовая строка подключения в Proxy List.">
   </picture>
 </figure>
 
 ## Датацентр- и ISP-прокси
 
-Откройте заказ и скопируйте строку подключения из блока `Proxy List`.
+Откройте [заказ](https://dashboard.shardx.com/products) и скопируйте строку подключения из блока `Proxy List`.
 
 <figure>
   <picture>
@@ -66,12 +70,12 @@ icon: clipboard-list
   </picture>
 </figure>
 
-Для резидентских прокси выберите протокол в поле `Protocol` перед генерацией строки.
+Для резидентских прокси в блоке `Connection` откройте список `Protocol` и выберите тот же протокол, что и в программе (`HTTP` или `SOCKS5`). Затем нажмите `Generate proxy`.
 
 <figure>
   <picture>
-    <source srcset="../.gitbook/assets/proxy-protocol-select_black.png" media="(prefers-color-scheme: dark)">
-    <img src="../.gitbook/assets/proxy-protocol-select_white.png" alt="Выбор протокола резидентского прокси">
+    <source srcset="../.gitbook/assets/residential-protocol_black.png" media="(prefers-color-scheme: dark)">
+    <img src="../.gitbook/assets/residential-protocol_white.png" alt="Поле Protocol в блоке Connection. В примере выбран HTTP.">
   </picture>
 </figure>
 

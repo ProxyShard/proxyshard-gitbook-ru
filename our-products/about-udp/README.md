@@ -1,6 +1,5 @@
 ---
 description: "Для чего нужен UDP, как настроить подключение через SOCKS5 и проверить, какой IP использует WebRTC."
-icon: shield-exclamation
 ---
 
 # О протоколе UDP
