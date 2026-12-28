@@ -1,25 +1,7 @@
-# ============================================================================
-# ShardX User API: OpenAPI 3.0.3.
-#
-# ИСТОЧНИК ПРАВДЫ по публичному API. Раньше спека жила только в GitBook
-# (docs.shardx.com/proxyshard-api/*), из-за чего расходилась с кодом
-# незаметно: ответы ручек уже отдавали message и proxy_password, а спека
-# продолжала обещать старую форму.
-#
-# Правила:
-#   * добавил/изменил ручку в services/user-api - правь этот файл в ТОМ ЖЕ
-#     коммите;
-#   * теги = страницы в GitBook, менять их имена без нужды не стоит;
-#   * после мержа залить файл в GitBook (OpenAPI-спека проекта), иначе
-#     клиенты снова увидят устаревшее.
-#
-# Проверка перед заливкой:
-#   python -m openapi_spec_validator services/user-api/openapi.yaml
-# ============================================================================
 openapi: 3.0.3
 info:
   title: "Биллинг пользовательского API ShardX"
-  version: 1.4.5
+  version: 1.4.7
 servers:
   - url: https://user-api.shardx.com
 security:
@@ -214,7 +196,7 @@ components:
               - success
               - profile
     ProfileSaved:
-      description: 'Профиль после изменения. Если профиль создан этим запросом, в нём есть `proxy_password`'
+      description: 'Профиль после изменения, вместе с `proxy_password` (`null`, если пароль неизвестен)'
       content:
         application/json:
           schema:
@@ -672,10 +654,10 @@ components:
           type: string
         start:
           type: string
-          format: date-time
+          description: 'Первый день периода, `YYYY-MM-DD` (UTC)'
         end:
           type: string
-          format: date-time
+          description: 'Последний день периода, включительно, `YYYY-MM-DD` (UTC)'
         results:
           type: array
           items:
@@ -712,6 +694,9 @@ components:
       nullable: true
       description: Состояние квоты саб-пользователя ПОСЛЕ операции (`null`, если оно неизвестно)
       properties:
+        proxy_username:
+          type: string
+          description: 'Логин: начало имени пользователя в строке прокси'
         proxy_password:
           type: string
         data:
@@ -725,7 +710,7 @@ components:
         data_remain:
           type: integer
           format: int64
-          description: Осталось байт (при перерасходе может быть отрицательным)
+          description: 'Остаток в байтах; отрицательный при перерасходе. Перерасход вычитается из следующего пополнения'
     PlaceRef:
       type: object
       description: Родительская локация записи
@@ -1956,6 +1941,7 @@ paths:
                     type: boolean
                   message:
                     type: string
+                    description: '`Auto renewal enabled successfully` или `Auto renewal disabled successfully`, по установленному значению'
         '400':
           description: Неверный продукт для операции
           content:
@@ -2385,7 +2371,7 @@ paths:
                     description: "Общее количество выделенных данных в байтах"
                   data_remain:
                     type: integer
-                    description: "Оставшиеся данные в байтах"
+                    description: 'Остаток в байтах; отрицательный при перерасходе. Перерасход вычитается из следующего пополнения'
                   data_spent:
                     type: integer
                     description: "Потребляемые данные в байтах"
@@ -2444,7 +2430,11 @@ paths:
         * `domains`: трафик и запросы по хостам назначения за период;
         * `connections`: соединения, открытые прямо сейчас (без периода).
 
-        По умолчанию учитывается только собственный трафик аккаунта. Передайте `include_sub_users=true`, чтобы добавить всех саб-пользователей аккаунта.
+        По умолчанию учитывается только трафик собственного логина аккаунта. Передайте `include_sub_users=true`, чтобы одним запросом получить статистику всего аккаунта: самого аккаунта, его профилей, всех саб-пользователей и всех профилей саб-пользователей. Трафик удалённых саб-пользователей и профилей тоже учитывается. Перечислять саб-пользователей не нужно, их число и число профилей не ограничено.
+
+        Примеры запросов:
+        * весь аккаунт: `GET /user/api/proxies/analytics/overall?proxy_type=premium&start=2026-12-01&end=2026-12-27&include_sub_users=true`;
+        * один саб-пользователь с профилями: `GET /user/api/proxies/sub-user/{user_id}/analytics/overall?proxy_type=premium&start=2026-12-01&end=2026-12-27&include_profiles=true`.
 
         Период считается целыми днями (UTC; `timezone` принимается и игнорируется): `start` и `end` принимают одни и те же форматы, дата-время обрезается до дня, а `end` ровно в `00:00` этот день не включает; без `end` период заканчивается сегодня, без `start` охватывает 7 дней до `end`. Период для `overall` и `domains` — до 31 дня, на более длинный ответ — `400`. `limit` (1–1024) и `offset` разбивают на страницы `overall` и `domains`: без `limit` `overall` возвращает весь период, а `domains` до 1024 хостов.
 
@@ -2464,25 +2454,25 @@ paths:
         - in: query
           name: start
           required: false
-          description: Начало окна, включительно (ISO 8601, `YYYY-MM-DD HH:MM:SS` или Unix timestamp). Для `connections` не учитывается.
+          description: 'Первый день периода, включительно. Форматы: `YYYY-MM-DD`, `DD-MM-YYYY`, ISO 8601, `YYYY-MM-DD HH:MM:SS` или Unix timestamp в секундах. По умолчанию период охватывает 7 дней до `end`. Для `connections` не учитывается.'
           schema:
             type: string
         - in: query
           name: end
           required: false
-          description: Конец окна, не включительно; по умолчанию текущий момент. Для `connections` не учитывается.
+          description: 'Последний день периода, включительно. Форматы те же, что у `start`; если указано время ровно `00:00`, этот день не входит. По умолчанию сегодня (UTC). Для `connections` не учитывается.'
           schema:
             type: string
         - in: query
           name: timezone
           required: false
-          description: Часовой пояс IANA для границ интервалов, по умолчанию UTC
+          description: 'Принимается, но не учитывается: дни считаются по UTC'
           schema:
             type: string
         - in: query
           name: include_sub_users
           required: false
-          description: Учитывать аккаунт вместе со всеми его саб-пользователями (по умолчанию false)
+          description: 'Статистика всего аккаунта: сам аккаунт, его профили, все саб-пользователи и их профили, включая удалённые (по умолчанию false)'
           schema:
             type: boolean
         - in: query
@@ -2519,6 +2509,8 @@ paths:
       summary: Статистика саб-пользователя
       description: |
         Та же статистика для одного саб-пользователя аккаунта. Аккаунт видит только своих саб-пользователей. Правила периода такие же, как в `GET /user/api/proxies/analytics/{kind}`.
+
+        Это статистика одного саб-пользователя. Полный график аккаунта со всеми саб-пользователями и их профилями возвращает `GET /user/api/proxies/analytics/{kind}` с `include_sub_users=true`.
       parameters:
         - in: path
           name: user_id
@@ -2540,25 +2532,32 @@ paths:
         - in: query
           name: start
           required: false
-          description: Начало окна, включительно (ISO 8601, `YYYY-MM-DD HH:MM:SS` или Unix timestamp). Для `connections` не учитывается.
+          description: 'Первый день периода, включительно. Форматы: `YYYY-MM-DD`, `DD-MM-YYYY`, ISO 8601, `YYYY-MM-DD HH:MM:SS` или Unix timestamp в секундах. По умолчанию период охватывает 7 дней до `end`. Для `connections` не учитывается.'
           schema:
             type: string
         - in: query
           name: end
           required: false
-          description: Конец окна, не включительно; по умолчанию текущий момент. Для `connections` не учитывается.
+          description: 'Последний день периода, включительно. Форматы те же, что у `start`; если указано время ровно `00:00`, этот день не входит. По умолчанию сегодня (UTC). Для `connections` не учитывается.'
           schema:
             type: string
         - in: query
           name: timezone
           required: false
-          description: Часовой пояс IANA для границ интервалов, по умолчанию UTC
+          description: 'Принимается, но не учитывается: дни считаются по UTC'
           schema:
             type: string
         - in: query
           name: include_profiles
           required: false
-          description: 'При `true` статистика считается по саб-пользователю вместе с его профилями. По умолчанию трафик профилей не входит. Если профилей больше 127, приходит 400 `include_profiles_too_many`.'
+          description: |
+            При `true` статистика считается по этому саб-пользователю вместе с его профилями. По умолчанию трафик профилей не входит. Удалённые профили тоже учитываются, поэтому прошлый трафик не пропадает.
+
+            * `overall`: число профилей не ограничено.
+            * `connections`: учитываются только действующие профили.
+            * `domains`: учитывается до 16 383 профилей этого одного саб-пользователя; если их больше, приходит 400 `include_profiles_too_many`. Действующих профилей у саб-пользователя по умолчанию не больше 1000. Остальные — удалённые, и в предел входят только те из них, у которых был трафик за период.
+
+            Предел относится к одному саб-пользователю, а не к аккаунту и не ко всем саб-пользователям вместе. Для всего аккаунта используйте `include_sub_users=true` в `GET /user/api/proxies/analytics/{kind}`: там такого предела нет.
           schema:
             type: boolean
             default: false
@@ -2585,6 +2584,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`not_found`: саб-пользователь не найден'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '500':
           $ref: '#/components/responses/ServerError'
         '502':
@@ -2648,6 +2653,7 @@ paths:
                           type: integer
                         data_remain:
                           type: integer
+                          description: 'Остаток в байтах; отрицательный при перерасходе. Перерасход вычитается из следующего пополнения'
                       required:
                         - user_id
                         - first_name
@@ -2709,6 +2715,7 @@ paths:
                           type: integer
                         data_remain:
                           type: integer
+                          description: 'Остаток в байтах; отрицательный при перерасходе. Перерасход вычитается из следующего пополнения'
                       required:
                         - user_id
                         - first_name
@@ -2805,6 +2812,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`not_found`: саб-пользователь не найден'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '500':
           $ref: '#/components/responses/ServerError'
         '503':
@@ -2874,6 +2887,7 @@ paths:
                           type: integer
                         data_remain:
                           type: integer
+                          description: 'Остаток в байтах; отрицательный при перерасходе. Перерасход вычитается из следующего пополнения'
                       required:
                         - user_id
                         - first_name
@@ -2881,7 +2895,7 @@ paths:
                         - data
                         - data_spent
         '400':
-          description: 'Ошибка проверки, или запрос отклонён (`rejected: true`); ничего не создано'
+          description: 'Ошибка проверки, или запрос отклонён (`rejected: true` или причина в `code`); ничего не создано'
           content:
             application/json:
               schema:
@@ -2954,13 +2968,19 @@ paths:
                   - success
                   - message
         '400':
-          description: 'Ошибка проверки, или операция отклонена (`rejected: true`); квота НЕ изменилась'
+          description: 'Ошибка проверки, или операция отклонена (`rejected: true` или причина в `code`); квота НЕ изменилась. `traffic_conflict`: этот Idempotency-Key уже использован с другим объёмом'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`not_found`: саб-пользователь не найден'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '409':
           description: Запрос с этим Idempotency-Key ещё выполняется или ключ использован с другими данными
           content:
@@ -3027,13 +3047,19 @@ paths:
                   - success
                   - message
         '400':
-          description: 'Ошибка проверки, или операция отклонена (`rejected: true`); квота НЕ изменилась'
+          description: 'Ошибка проверки, или операция отклонена (`rejected: true` или причина в `code`); квота НЕ изменилась. `traffic_conflict`: этот Idempotency-Key уже использован с другим объёмом'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`not_found`: саб-пользователь не найден'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '409':
           description: Запрос с этим Idempotency-Key ещё выполняется или ключ использован с другими данными
           content:
@@ -3086,6 +3112,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`not_found`: саб-пользователь не найден'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '500':
           $ref: '#/components/responses/ServerError'
         '502':
@@ -3507,7 +3539,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotUpdated'
         '409':
-          description: '`message` содержит код `revision_conflict`: формат изменился после вашего `GET`; прочитайте его заново'
+          description: '`code` равен `revision_conflict`: формат изменился после вашего `GET`; прочитайте его заново'
           content:
             application/json:
               schema:
@@ -3522,7 +3554,7 @@ paths:
         - Residential Proxies
       summary: Список профилей
       description: |
-        Возвращает профили вашего заказа Standard (`standart`) или Premium (`premium`). Для подключения используйте логин и пароль профиля или порт профиля с доступом по IP. Паролей в списке нет: получите пароль через `GET /user/api/proxies/profiles/{profile_id}/password`. В каждом профиле можно задать свой лимит трафика.
+        Возвращает профили вашего заказа Standard (`standart`) или Premium (`premium`). Для подключения используйте логин и пароль профиля или порт профиля с доступом по IP. У каждого профиля в ответе есть `proxy_password`; `null` означает, что пароль неизвестен, и новый можно задать через `POST /user/api/proxies/profiles/{profile_id}/password`. В каждом профиле можно задать свой лимит трафика.
       parameters:
         - $ref: '#/components/parameters/ProxyType'
       responses:

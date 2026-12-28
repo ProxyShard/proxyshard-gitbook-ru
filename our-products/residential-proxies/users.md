@@ -84,3 +84,19 @@ Content-Type: application/json
 Соединения и скорость у пользователя и его профилей общие. Ограничения пользователя действуют на них всех вместе.
 
 Одним запросом можно [создать или удалить до 100 профилей](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-profiles-bulk). Лимит профиля [меняется отдельным запросом](https://docs.shardx.com/shardx-api/residential-proxies#post-user-api-proxies-sub-user-user_id-profiles-profile_id-data-op). Чтобы увидеть расход пользователя вместе с профилями, добавьте `include_profiles=true` в [запрос статистики](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-analytics-kind).
+
+Чтобы одним запросом увидеть расход всего аккаунта, добавьте `include_sub_users=true` в [запрос статистики аккаунта](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-analytics-kind). В ответ войдут вы, все ваши пользователи и все их профили, включая удалённые. Перечислять пользователей не нужно, их число не ограничено.
+
+Весь аккаунт:
+
+```http
+GET /user/api/proxies/analytics/overall?proxy_type=premium&start=2026-12-01&end=2026-12-27&include_sub_users=true
+Authorization: Bearer <API_KEY>
+```
+
+Один пользователь с профилями:
+
+```http
+GET /user/api/proxies/sub-user/{user_id}/analytics/overall?proxy_type=premium&start=2026-12-01&end=2026-12-27&include_profiles=true
+Authorization: Bearer <API_KEY>
+```
