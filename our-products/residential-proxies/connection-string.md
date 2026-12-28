@@ -91,7 +91,7 @@ relay-eu.shardx.com:8080:plan-premium-country-any-sid-demo07-session_mode-2:aaaB
 
 ## Как запросить UDP
 
-В блоке `Connection` выберите `Protocol → SOCKS5`, включите `UDP` и нажмите `Generate proxy`. В конце логина появится `-udp`. Переключатель отбирает устройства с поддержкой UDP во всех режимах сессии. Если оставить его выключенным, может попасться устройство как с UDP, так и без него.
+В блоке `Connection` выберите `Protocol → SOCKS5`, включите `UDP` и нажмите `Generate proxy`. В конце логина появится `-udp`. Переключатель отбирает устройства с поддержкой UDP в `Sticky` и `Static IP`. Если оставить его выключенным, может попасться устройство как с UDP, так и без него. В `Rotating` флаг `-udp` не действует.
 
 Пример для Premium с `Static IP`, провайдером Comcast в США и `Device OS → Windows`.
 
