@@ -5,21 +5,26 @@ icon: at
 
 # Связь с нами
 
-### Наши ресурсы:
+## Чат поддержки
 
-<mark style="color:blue;">Telegram</mark> - [https://t.me/shard_x](https://t.me/shard_x)\
-<mark style="color:purple;">Discord</mark> - [https://discord.gg/zKzzRKZheP](https://discord.gg/zKzzRKZheP)\
-Основная поддержка оказывается в Live-чате в правом нижнем углу <img src=".gitbook/assets/contact-support-icon.png" alt="Live-чат" data-size="line">
+Поддержка ShardX работает круглосуточно. В правом нижнем углу [личного кабинета](https://dashboard.shardx.com/) нажмите значок чата (1) и выберите `New conversation` (2).
 
-По сотрудничеству или иным вопросам - заполните нашу Google-форму\
-[RU](https://forms.gle/13WbC2ibArtfT6LXA) | [EN](https://forms.gle/ysqdK3CzXjHuDmxL6)
+<figure>
+  <picture>
+    <source srcset=".gitbook/assets/contact-live-chat_black.png" media="(prefers-color-scheme: dark)">
+    <img src=".gitbook/assets/contact-live-chat_white.png" alt="Чат поддержки в личном кабинете ShardX. Справа показаны значок чата (1) и кнопка New conversation (2).">
+  </picture>
+</figure>
+
+## Другие способы связи
+
+[Telegram](https://t.me/shard_x) · [Discord](https://discord.gg/zKzzRKZheP)
+
+Чтобы обсудить сотрудничество или задать вопрос, заполните форму [на русском](https://forms.gle/13WbC2ibArtfT6LXA) или [на английском](https://forms.gle/ysqdK3CzXjHuDmxL6).
 
 {% embed url="https://forms.gle/ysqdK3CzXjHuDmxL6" %}
 
-\
-\
-Или форму на [сайте](https://shardx.com/contacts)\
-Если у вас возникнут вопросы, мы будем рады вам помочь в Live-Chat
+Также можно написать нам через [форму на сайте ShardX](https://shardx.com/contacts).
 
 <figure>
   <picture>
