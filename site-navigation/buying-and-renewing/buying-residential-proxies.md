@@ -7,7 +7,7 @@ icon: house-signal
 
 ## Покупка прокси
 
-Перед покупкой выберите подходящий план: `Standard`, `Residential Premium` или `Unlimited`. Различия между планами приведены в [таблице сравнения](../../our-products/residential-proxies/).
+Перед покупкой выберите подходящий план: `Standard`, `Residential Premium` или `Unlimited`. Различия между планами приведены в [таблице сравнения](../../our-products/residential-proxies/#tarify).
 
 Чтобы оформить заказ:
 

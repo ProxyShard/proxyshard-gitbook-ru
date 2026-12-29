@@ -19,6 +19,7 @@
 * [Датацентр прокси](our-products/datacenter-proxies.md)
 * [Мобильные прокси](our-products/mobile-proxies.md)
 * [ISP прокси](our-products/isp-proxies.md)
+* [Возможности для реселлеров](our-products/resellers.md)
 * [Ограничения](our-products/restrictions.md)
 
 ## Инструменты <a href="#tools" id="tools"></a>

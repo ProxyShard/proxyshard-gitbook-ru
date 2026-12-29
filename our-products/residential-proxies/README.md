@@ -4,7 +4,77 @@ description: "Резидентские прокси ShardX: сравнение S
 
 # Резидентские прокси
 
-<mark style="color:purple;">Резидентские прокси</mark> позволяют выходить в интернет с IP-адресов домашних устройств. Если у вас ещё нет заказа, [сравните тарифы](#tarify) и [оформите заказ](#kak-priobresti).
+<mark style="color:purple;">Резидентские прокси</mark> позволяют выходить в интернет с IP-адресов домашних устройств.
+
+Если у вас уже есть заказ, [перейдите к настройке прокси](#nastroika-proksi).
+
+## Как приобрести
+
+Перед покупкой [сравните тарифы](#tarify) и [проверьте, доступна ли нужная страна](#dostupnye-strany).
+
+{% embed url="https://dashboard.shardx.com/en/residential-main" %}
+
+1. В разделе `Residential Proxy` выберите тариф `Standard`, `Residential Premium` или `Unlimited`.
+2. Для `Standard` и `Residential Premium` укажите количество гигабайт. Для `Unlimited` выберите срок действия тарифа.
+3. Если у вас есть промокод, введите его в `Promocode` и нажмите `Apply`.
+4. Проверьте стоимость и нажмите `Buy now`.
+
+<figure>
+  <picture>
+    <source srcset="../../.gitbook/assets/residential-purchase-form_black.png" media="(prefers-color-scheme: dark)">
+    <img src="../../.gitbook/assets/residential-purchase-form_white.png" alt="Покупка резидентских прокси">
+  </picture>
+</figure>
+
+В открывшемся счёте проверьте сумму в `Total amount` и нажмите `Pay with Wallet`. После оплаты можно [перейти к настройке](#nastroika-proksi).
+
+Оплата заказа и пополнение трафика описаны в инструкции [Приобретение резидентских прокси](../../site-navigation/buying-and-renewing/buying-residential-proxies.md).
+
+## Чем отличаются тарифы <a href="#tarify" id="tarify"></a>
+
+На **Standard** и **Premium** вы платите за гигабайты. На **Unlimited** объём трафика не ограничен, а цена зависит от срока подписки. Только на **Premium** можно выбрать конкретного провайдера, ОС устройства или режим `Static IP`.
+
+| Параметр                                                                                                           | [Standard](standard-residential.md) | [Unlimited](unlimited-residential-proxy.md)      | [Premium](premium-residential.md) |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------ | --------------------------------- |
+| Размер пула                                                                                                        | 300k - 400k                         | 300k - 400k (= Standard)                         | 3.8M - 4.6M                       |
+| Макс. соединений                                                                                                   | 35 000                              | 5 000                                            | -                                 |
+| Макс. скорость                                                                                                     | Не ограничена                       | 75 Mbps                                          | Не ограничена                     |
+| [Поддержка UDP](../about-udp/) | Да, с [ограничением по портам](../restrictions.md) | Да, с [ограничением по портам](../restrictions.md) | Да, [кроме отдельных городов и некоторых сессий на macOS и iOS](../restrictions.md) |
+| [Фильтрация Device OS](../p0f-spoofing.md) | Нет | Нет | Есть |
+| [Speed и Fallback](how-to-use-residential-proxies.md) | Есть | Нет | Есть |
+| [Выбор оператора и ISP type](how-to-use-residential-proxies.md) | Нет | Нет | Есть |
+| [Режимы сессии](how-to-use-residential-proxies.md) | Sticky, Rotating | Sticky, Rotating | Sticky, Rotating, Static IP |
+| Безлимитный тариф                                                                                                  | Нет                                 | Есть                                             | Нет                               |
+| Тарификация                                                                                                        | За ГБ (Pay as you go)               | День / Неделя / Полмесяца / Месяц                | За ГБ (Pay as you go)             |
+| Стоимость                                                                                                          | **$2 / ГБ**                         | **$30** / д · **$199** / нед. · **$399** / полм. · **$699** / мес. | **$3 / ГБ** |
+
+{% hint style="info" %}
+Неиспользованный трафик не сгорает в конце месяца: он остаётся на заказе, пока не будет использован полностью.
+{% endhint %}
+
+{% hint style="warning" %}
+Если устройство выйдет из сети, в режиме `Sticky` IP может смениться. В режиме `Static IP` на Premium сессия сохраняет привязку к прежнему IP, но соединение может стать недоступным. Если один адрес нужен на весь срок аренды, посмотрите [датацентр-прокси](../datacenter-proxies.md) или [ISP-прокси](../isp-proxies.md).
+{% endhint %}
+
+[Ограничения резидентских прокси](../restrictions.md)
+
+## Доступные страны <a href="#dostupnye-strany" id="dostupnye-strany"></a>
+
+### Standard и Unlimited Residential
+
+Доступно **165 стран** и вариант `Random` для автоматического выбора страны.
+
+{% content-ref url="available-countries.md" %}
+[available-countries.md](available-countries.md)
+{% endcontent-ref %}
+
+### Premium Residential
+
+Доступно **214 стран**.
+
+{% content-ref url="premium-available-countries.md" %}
+[premium-available-countries.md](premium-available-countries.md)
+{% endcontent-ref %}
 
 ## Настройка прокси
 
@@ -117,6 +187,8 @@ description: "Резидентские прокси ShardX: сравнение S
 * На вкладке [Profiles](profiles.md) можно сохранить локацию и режим сессии, разрешить подключение по IP без пароля, ограничить расход трафика и получить ссылку для смены IP.
 * На вкладке [Users](users.md) можно выдать коллеге отдельный логин и пароль, задать лимит трафика и посмотреть, сколько он уже израсходовал.
 
+В разделе [«Возможности для реселлеров»](../resellers.md) описано, как сохранить привычный формат логина, выдавать клиентам профили и учитывать их трафик в своей панели.
+
 ## Статистика
 
 <figure>
@@ -131,68 +203,6 @@ description: "Резидентские прокси ShardX: сравнение S
 3. Отдельно выберите период для таблицы `Requests Statistics`.
 
 Данные могут появляться с задержкой 10–20 минут. Статистика хранится один месяц. Через API можно проверить [расход по доменам и число открытых соединений](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-analytics-kind) или получить [статистику отдельного пользователя](https://docs.shardx.com/shardx-api/residential-proxies#get-user-api-proxies-sub-user-user_id-analytics-kind).
-
-## Тарифы
-
-{% hint style="info" %}
-Неиспользованный трафик не сгорает в конце месяца: он остаётся на заказе, пока не будет использован полностью.
-{% endhint %}
-
-{% hint style="warning" %}
-Если устройство выйдет из сети, в режиме `Sticky` IP может смениться. В режиме `Static IP` на Premium сессия сохраняет привязку к прежнему IP, но соединение может стать недоступным. Если один адрес нужен на весь срок аренды, посмотрите [датацентр-прокси](../datacenter-proxies.md) или [ISP-прокси](../isp-proxies.md).
-{% endhint %}
-
-[Ограничения резидентских прокси](../restrictions.md)
-
-| Параметр                                                                                                           | [Standard](standard-residential.md) | [Unlimited](unlimited-residential-proxy.md)      | [Premium](premium-residential.md) |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------ | --------------------------------- |
-| Размер пула                                                                                                        | 300k - 400k                         | 300k - 400k (= Standard)                         | 3.8M - 4.6M                       |
-| Макс. соединений                                                                                                   | 35 000                              | 5 000                                            | -                                 |
-| Макс. скорость                                                                                                     | Не ограничена                       | 75 Mbps                                          | Не ограничена                     |
-| [Поддержка UDP](../about-udp/) | Да, с [ограничением по портам](../restrictions.md) | Да, с [ограничением по портам](../restrictions.md) | Да, [кроме отдельных городов и некоторых сессий на macOS и iOS](../restrictions.md) |
-| [Фильтрация Device OS](../p0f-spoofing.md) | Нет | Нет | Есть |
-| [Speed и Fallback](how-to-use-residential-proxies.md) | Есть | Нет | Есть |
-| [Выбор оператора и ISP type](how-to-use-residential-proxies.md) | Нет | Нет | Есть |
-| [Режимы сессии](how-to-use-residential-proxies.md) | Sticky, Rotating | Sticky, Rotating | Sticky, Rotating, Static IP |
-| Безлимитный тариф                                                                                                  | Нет                                 | Есть                                             | Нет                               |
-| Тарификация                                                                                                        | За ГБ (Pay as you go)               | День / Неделя / Полмесяца / Месяц                | За ГБ (Pay as you go)             |
-| Стоимость                                                                                                          | **$2 / ГБ**                         | **$30** / д · **$199** / нед. · **$399** / полм. · **$699** / мес. | **$3 / ГБ** |
-
-## Доступные страны
-
-### Standard и Unlimited Residential
-
-Доступно **165 стран** и вариант `Random` для автоматического выбора страны.
-
-{% content-ref url="available-countries.md" %}
-[available-countries.md](available-countries.md)
-{% endcontent-ref %}
-
-### Premium Residential
-
-Доступно **214 стран**.
-
-{% content-ref url="premium-available-countries.md" %}
-[premium-available-countries.md](premium-available-countries.md)
-{% endcontent-ref %}
-
-## Как приобрести
-
-{% embed url="https://dashboard.shardx.com/en/residential-main" %}
-
-1. В разделе `Residential Proxy` выберите план `Standard`, `Residential Premium` или `Unlimited`.
-2. Для плана с оплатой за трафик укажите количество гигабайт.
-3. Если у вас есть промокод, введите его в `Promocode` и нажмите `Apply`.
-4. Проверьте стоимость и нажмите `Buy now`.
-
-<figure>
-  <picture>
-    <source srcset="../../.gitbook/assets/residential-purchase-form_black.png" media="(prefers-color-scheme: dark)">
-    <img src="../../.gitbook/assets/residential-purchase-form_white.png" alt="Покупка резидентских прокси">
-  </picture>
-</figure>
-
-Оплата заказа и пополнение трафика описаны в инструкции [Приобретение резидентских прокси](../../site-navigation/buying-and-renewing/buying-residential-proxies.md).
 
 ## Для каких задач подходит
 
