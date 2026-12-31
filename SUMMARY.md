@@ -43,7 +43,7 @@
 
 * [Подмена сетевого отпечатка (p0f)](our-products/p0f-spoofing.md)
 * [Маскировка задержки](our-products/latency-masking.md)
-* [Unbound UDP](our-products/unbound-udp.md)
+* [Bound UDP](our-products/bound-udp.md)
 * [О протоколе UDP](our-products/about-udp/README.md)
   * [Как работает утечка через WebRTC](our-products/about-udp/how-webrtc-leak-works.md)
   * [Через что можно проверить утечку WebRTC](our-products/about-udp/webrtc-leak-check-tools.md)

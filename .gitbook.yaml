@@ -233,6 +233,9 @@ redirects:
   our-products/ip-checker: tools/ip-checker
   our-products/shardextension: tools/shardextension
   our-products/p0f-spoofing: technologies-and-capabilities/p0f-spoofing
+  technologies-and-capabilities/unbound-udp: technologies-and-capabilities/bound-udp
+  our-products/unbound-udp: technologies-and-capabilities/bound-udp
+  our-products/bound-udp: technologies-and-capabilities/bound-udp
   our-products/about-udp: technologies-and-capabilities/about-udp
   our-products/about-udp/tampermonkey-webrtc-debug: technologies-and-capabilities/about-udp/tampermonkey-webrtc-debug
   our-products/about-udp/how-webrtc-leak-works: technologies-and-capabilities/about-udp/how-webrtc-leak-works
